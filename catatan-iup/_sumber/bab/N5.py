@@ -1,0 +1,155 @@
+from pick import Q, Qi, own
+
+SVG = lambda inner, w=112: f'<svg viewBox="0 0 120 80" style="width:{w}px;height:auto;background:#fff;border:1px solid #E7DAC0;border-radius:10px">{inner}</svg>'
+C = lambda x, y, r, col: f'<circle cx="{x}" cy="{y}" r="{r}" fill="rgba({col},.14)" stroke="rgb({col})" stroke-width="2"/>'
+R_, B_, G_ = '217,58,58', '47,111,222', '30,158,90'
+FORMS = [
+ ('F1', 'Tiga lingkaran terpisah', 'tiga hal sejenis', C(22, 40, 16, R_) + C(60, 40, 16, B_) + C(98, 40, 16, G_)),
+ ('F2', 'Dua lingkaran beririsan dan satu terpisah', 'dua sebagian sama, satu asing', C(34, 40, 20, R_) + C(58, 40, 20, B_) + C(100, 40, 14, G_)),
+ ('F3', 'Tiga lingkaran saling beririsan', 'tiap pasang sebagian sama', C(48, 30, 22, R_) + C(72, 30, 22, B_) + C(60, 52, 22, G_)),
+ ('F4', 'Dua bersarang dan satu terpisah', 'A bagian dari B, C asing', C(40, 40, 30, R_) + C(40, 40, 14, B_) + C(100, 40, 14, G_)),
+ ('F5', 'Satu lingkaran besar memuat dua yang terpisah', 'kategori dan dua jenisnya', C(60, 40, 36, R_) + C(46, 40, 13, B_) + C(76, 40, 13, G_)),
+ ('F6', 'Tiga lingkaran bersarang', 'A di dalam B di dalam C', C(60, 40, 36, R_) + C(60, 46, 24, B_) + C(60, 52, 12, G_)),
+ ('F7', 'Dua terpisah, satu memotong keduanya', 'satu hal masuk dua kategori', C(32, 40, 20, R_) + C(88, 40, 20, B_) + C(60, 40, 18, G_)),
+]
+FD = {k: n for k, n, _, _ in FORMS}
+DIAG = '<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:8px 0">' + ''.join(
+    f'<div style="text-align:center;width:128px">{SVG(sv)}<div style="font-size:12.5px"><b>{k}</b> {n}<br><span style="color:#8A7B63">{h}</span></div></div>' for k, n, h, sv in FORMS) + '</div>'
+def OP(*keys): return [FD[k] for k in keys]
+
+CH = dict(
+ id='N5', title='Himpunan & Diagram Venn', unit='Numerik', tagline='hitung irisan, gabungan, dan hubungan antar kelompok',
+ widgets=['venn'],
+ bank_drop=[],
+ note='Soal UNAIR "tiga kata → pilih Diagram A–E" (sekitar 35 soal) tampil lengkap dengan gambar diagramnya (disalin dari file sumber); kunci mengikuti penandaan merah pada PDF sumber, belum kami cek ulang satu per satu. Latihan "buatan STRIKE" kami tulis sendiri dengan jawaban yang kami nalar ulang. Semua soal hitungan dicek ulang dengan kode.',
+ sections=[
+  dict(title='Kasus pembuka: 85 siswa, dua pelajaran', nav='Kasus pembuka', blocks=[
+    dict(t='zero', label='Bayangkan', h='Soal himpunan terlihat seperti soal cerita, tetapi sebenarnya soal <b>menghitung tanpa menghitung dua kali</b>. Orang yang suka dua hal masuk daftar dua kali; tugasmu menghitung mereka tepat satu kali.'),
+    dict(t='tebak', prompt='<b>Dari 85 siswa, 41 suka Matematika, 43 suka Inggris, dan 15 tidak suka keduanya.</b> Berapa yang hanya suka Matematika?',
+         options=['14','21','27','29'], correct=2,
+         ok='Tepat. ', bad='Belum tepat; jawabannya <b>C</b>. ',
+         fb='Yang suka paling sedikit satu = 85 − 15 = 70. Tetapi 41 + 43 = 84 &gt; 70, artinya ada <b>14 orang dihitung dua kali</b> (suka keduanya). Hanya Matematika = 41 − 14 = <b>27</b>.'),
+  ]),
+  dict(title='Dari nol: gabungan, irisan, dan satu rumus', nav='Dari nol', q='Apa arti gabungan dan irisan, dan bagaimana rumus penghitungnya?', blocks=[
+    dict(t='zero', h='<b>Gabungan</b> (A ∪ B) = anggota yang masuk A <b>atau</b> B (atau keduanya). <b>Irisan</b> (A ∩ B) = yang masuk A <b>dan</b> B sekaligus. Kata "atau" dan "paling sedikit satu" selalu berarti gabungan. Kata "keduanya" dan "dan" berarti irisan.'),
+    dict(t='table', title='Rumus penghitung', mask=[1], head=['Situasi','Rumus'], rows=[
+      ['Gabungan dua himpunan','n(A ∪ B) = n(A) + n(B) − n(A ∩ B)'],
+      ['Gabungan tiga himpunan','A + B + C − A∩B − A∩C − B∩C + A∩B∩C'],
+      ['Di luar semua','Total − gabungan'],
+      ['Hanya A','n(A) − n(A ∩ B)'],
+      ['Tepat satu dari A, B','n(A) + n(B) − 2·n(A ∩ B)'],
+      ['Kelipatan a atau b di 1…N','⌊N/a⌋ + ⌊N/b⌋ − ⌊N/kpk(a,b)⌋']]),
+    dict(t='box', k='intuisi', h='Bayangkan dua kelompok yang bertemu di sebuah pesta. Kalau kamu menghitung kelompok A lalu kelompok B, tamu yang termasuk keduanya kamu hitung dua kali. Kurangi sekali irisan, dan setiap orang terhitung tepat satu kali.'),
+    dict(t='reveal', q='Kata "tidak suka keduanya" berada di mana pada diagram?', a='<b>Di luar kedua lingkaran</b> (di dalam persegi semesta, bukan di A atau B).'),
+  ]),
+  dict(title='Alat: kalkulator Venn', nav='Alat Venn', q='Isi data, lihat tiap daerah berisi berapa orang.', blocks=[
+    dict(t='widget', name='venn'),
+    dict(t='box', k='intuisi', h='Coba mode 2 himpunan dengan total 85, n(A) = 41, n(B) = 43, dan irisan 14: di luar = 15. Lalu coba ubah irisan menjadi 30 dan lihat apa yang terjadi ("data tidak konsisten" muncul jika ada daerah negatif).'),
+    dict(t='box', k='ujian', h='Di soal tiga himpunan, <b>isi dari tengah ke luar</b>: irisan ketiganya dulu, lalu irisan dua-dua (dikurangi tengah), lalu bagian yang hanya satu himpunan.'),
+  ]),
+  dict(title='Rantai berpikir: lima langkah', nav='Rantai 5 langkah', q='Dari cerita sampai jawaban yang dicek.', blocks=[
+    dict(t='stepper', steps=[
+      dict(t='Langkah 1 · Tentukan himpunan dan semesta', h='<p>A = suka Matematika, B = suka Inggris, semesta = 85 siswa. Gambar persegi semesta dan dua lingkaran.</p>'),
+      dict(t='Langkah 2 · Isi dari tengah ke luar', h='<p>Mulai dari yang paling dalam: irisan. Baru bagian "hanya A" dan "hanya B", dan terakhir "di luar".</p><div class="box k-jebak"><b class="t">Jebakan</b>Menulis "41" di bagian A dan "43" di bagian B. Angka 41 adalah <b>seluruh lingkaran A</b>, bukan bagian "hanya A".</div>'),
+      dict(t='Langkah 3 · Ubah kata menjadi daerah', h='<p>"Paling sedikit satu" = seluruh gabungan. "Tepat satu" = hanya A + hanya B. "Tidak keduanya" = di luar. "Keduanya" = irisan.</p>'),
+      dict(t='Langkah 4 · Jumlahkan semua daerah menjadi total', h='<p>Hanya A + irisan + hanya B + di luar harus sama dengan 85. Kalau tidak, ada angka yang salah.</p><div class="box k-ujian"><b class="t">Kotak ujian</b>Pemeriksaan total adalah cek paling cepat dan paling sering menyelamatkan nilai.</div>'),
+      dict(t='Langkah 5 · Jawab yang diminta, lalu cek masuk akal', h='<p>Jawaban tidak boleh negatif dan tidak boleh melebihi total. Persentase harus berjumlah 100%.</p>'),
+    ]),
+  ]),
+  dict(title='Hubungan tiga kata dan diagram', nav='Tiga kata', q='Tiga kata diberikan. Kamu memilih diagram yang menggambarkan hubungannya.', blocks=[
+    dict(t='zero', h='Soal UNAIR gaya ini memberi <b>tiga kata</b> (misalnya "Jazz, music, rock") dan lima diagram lingkaran. Kamu harus memilih diagram yang tepat. Hampir semua diagram yang muncul berasal dari <b>tujuh bentuk</b> berikut (huruf A–E di soal hanya penomoran posisi, bentuknya bisa berbeda tiap soal).'),
+    dict(t='html', h=DIAG),
+    dict(t='table', title='Cara menentukan bentuk', head=['Pertanyaan yang diajukan','Jawabannya mengarah ke'], rows=[
+      ['Apakah satu kata adalah <b>kategori</b> bagi dua yang lain?','F5 (jazz, rock ⊂ music)'],
+      ['Apakah ketiganya <b>sejenis tetapi berbeda</b>?','F1 (carrot, potato, cucumber)'],
+      ['Apakah dua kata <b>sebagian sama</b> dan yang ketiga asing?','F2 (stabbing, piercing ... slicing)'],
+      ['Apakah ketiganya <b>bisa tumpang tindih</b>?','F3 (student, athlete, singer)'],
+      ['Apakah satu kata <b>bagian dari</b> yang lain, dan yang ketiga asing?','F4 (dog ⊂ animal; car)'],
+      ['Apakah satu <b>bagian dari</b> kedua, dan kedua bagian dari ketiga?','F6 (kota ⊂ provinsi ⊂ pulau)'],
+      ['Apakah satu kata <b>bisa termasuk dua kategori</b> yang saling asing?','F7 (cups ∩ glass dan ∩ plastic)']]),
+    dict(t='box', k='ujian', h='Selalu mulai dengan menanyakan "adakah kata yang menjadi <b>kategori</b> bagi yang lain?". Kalau ada, hampir pasti ②. Kalau tidak, tanyakan "bisa terpisah semua atau ada yang beririsan?".'),
+  ]),
+  dict(title='Jenis soal yang berulang', nav='Jenis soal', q='Delapan jenis soal himpunan dan hitung cara.', blocks=[
+    dict(t='cards', items=[
+      dict(id='T1', name='Dua himpunan dengan irisan atau luar', when='"41 suka X, 43 suka Y, 15 tidak keduanya".',
+           prompt='<b>Klub 30 anggota: 17 bulutangkis, 19 tenis, 2 tidak bermain keduanya.</b> Berapa yang bermain keduanya?',
+           ans='<b>8.</b> Paling sedikit satu = 30 − 2 = 28. 17 + 19 − irisan = 28 → irisan = 8.',
+           extra='Selalu hitung dulu "paling sedikit satu" dengan mengurangi yang di luar dari total.'),
+      dict(id='T2', name='Tiga himpunan dengan persen (UI)', when='"90% suka paling sedikit satu dari tiga", dengan data hanya satu dan dua himpunan.',
+           prompt='<b>90% suka minimal satu dari film (M), olahraga (S), membaca (R). M 45%, S 48%, R 35%. 12% suka M dan R (termasuk yang juga S). 20% hanya film, 15% hanya membaca.</b> Berapa persen hanya olahraga?',
+           ans='<b>22%.</b> M = hanya M (20) + M∩S saja + M∩R (12) → M∩S saja = 45 − 20 − 12 = 13. R: hanya R (15) + M∩R (12) + R∩S saja → R∩S saja = 35 − 15 − 12 = 8. Total minimal satu: 20 + 15 + hanya S + 13 + 8 + 12 = 90 → hanya S = 22.',
+           extra='Untuk tiga himpunan, tulis variabel tiap daerah (hanya M, hanya S, hanya R, M∩S saja, dst.) dan susun persamaan dari tiap lingkaran.'),
+      dict(id='T3', name='Kelipatan dan keterbagian', when='"Berapa bilangan 1 sampai 60 yang kelipatan 3, 4, atau 5?"',
+           prompt='<b>Berapa bilangan bulat dari 1 sampai 60 yang kelipatan 3, 4, atau 5?</b>',
+           ans='<b>36.</b> 20 + 15 + 12 − (5 + 4 + 3) + 1 = 36. Irisan: kelipatan 12 (5), 15 (4), 20 (3), dan 60 (1).',
+           extra='Gunakan kelipatan persekutuan terkecil (KPK) untuk irisan, bukan hasil kali.'),
+      dict(id='T4', name='Tabel dua arah dan peluang', when='Tabel pendidikan × jenis kelamin, lalu peluang "perempuan atau lulusan universitas".',
+           prompt='<b>Tabel: SD (L200, P300), SMA (L175, P225), Univ (L125, Px).</b> Peluang memilih perempuan atau lulusan universitas = 37/52. Berapa x?',
+           ans='<b>275.</b> Total = 1.025 + x. Perempuan atau univ = (300 + 225 + x) + 125 = 650 + x. (650 + x) ÷ (1.025 + x) = 37/52 → x = 275.',
+           extra='"Atau" berarti gabungan: hitung perempuan, tambahkan laki-laki yang univ, jangan hitung perempuan univ dua kali.'),
+      dict(id='T5', name='Memilih dan menyusun (permutasi)', when='"Berapa cara memilih ketua dan wakil?", "ordered choices".',
+           prompt='<b>Guru memilih kapten dan wakil dari 12 pemain.</b> Berapa cara?',
+           ans='<b>132.</b> Kapten: 12 pilihan, wakil: 11. 12 × 11 = 132. Urutan penting karena jabatan berbeda.',
+           extra='Urutan penting (jabatan) → permutasi n × (n−1) × …. Urutan tidak penting (anggota tim) → kombinasi, bagi dengan k!.'),
+      dict(id='T6', name='Susunan melingkar', when='"Duduk mengelilingi meja bundar", ada satu orang yang posisinya dikunci.',
+           prompt='<b>Lima teman duduk di meja bundar, John selalu di tempat yang sama.</b> Berapa cara duduk?',
+           ans='<b>24.</b> John dikunci, sisanya 4 orang diatur bebas: 4! = 24.',
+           extra='Tanpa dikunci, susunan melingkar n orang = (n−1)!, karena putaran dianggap sama.'),
+      dict(id='T7', name='Syarat "dua orang harus bersama atau tidak sama sekali"', when='Permutasi dengan aturan A dan B.',
+           prompt='<b>Presiden dan sekretaris dari 20 siswa. A dan B harus keduanya menjabat atau keduanya tidak.</b> Berapa susunan?',
+           ans='<b>308.</b> Keduanya menjabat: 2 cara (A–B atau B–A). Tidak satu pun: 18 × 17 = 306. Total 308.',
+           extra='Pecah menjadi kasus yang saling lepas, hitung tiap kasus, jumlahkan.'),
+      dict(id='T8', name='Hubungan tiga kata dan diagram (UNAIR)', when='Tiga kata, pilih bentuk diagram.',
+           prompt='<b>Jazz, music, rock</b>',
+           ans='<b>Bentuk F5.</b> Music adalah kategori; jazz dan rock adalah dua jenis yang saling terpisah di dalamnya.',
+           extra='Lihat bagian "Hubungan tiga kata dan diagram" di atas untuk empat bentuk dan cara memilihnya.'),
+    ]),
+  ]),
+  dict(title='Gaya soal tiap kampus', nav='Gaya tiap kampus', q='Format tiap kampus.', blocks=[
+    dict(t='campus', items=dict(
+      UGM='<b>UGM</b> tidak punya soal himpunan di bank ini.',
+      UI='<b>SIMAK KKI</b> (4 soal): tiga himpunan dengan persen, tabel dua arah dengan peluang, serta hitung cara (permutasi). Perlu menyusun persamaan.',
+      UNAIR='<b>TPA IUP</b> (sekitar 90 soal): mayoritas adalah <b>tiga kata → pilih diagram A–E</b> (di bagian latihan, diagramnya tampil sebagai gambar), ditambah beberapa soal dua himpunan dan hitung cara.')),
+    dict(t='box', k='ujian', label='Strategi waktu', h='Soal tiga kata ke diagram hanya 15–20 detik per soal kalau bentuknya hafal. Soal himpunan hitung 45–60 detik.'),
+  ]),
+  dict(title='Jebakan, ringkasan, dan kartu', nav='Jebakan dan kartu', blocks=[
+    dict(t='box', k='jebak', label='Jebakan 1', h='<b>Menulis seluruh n(A) di bagian "hanya A".</b> n(A) mencakup irisan.'),
+    dict(t='box', k='jebak', label='Jebakan 2', h='<b>"Atau" dibaca eksklusif.</b> Dalam soal himpunan, "atau" berarti salah satu atau keduanya.'),
+    dict(t='box', k='jebak', label='Jebakan 3', h='<b>Lupa daerah di luar semua lingkaran.</b> Total = gabungan + di luar.'),
+    dict(t='box', k='jebak', label='Jebakan 4', h='<b>Irisan kelipatan memakai hasil kali.</b> Gunakan KPK: kelipatan 4 dan 6 adalah kelipatan 12, bukan 24.'),
+    dict(t='box', k='jebak', label='Jebakan 5', h='<b>Permutasi vs kombinasi tertukar.</b> Jabatan berbeda = urutan penting.'),
+    dict(t='html', h='<h3 style="margin:14px 0 4px">Ringkasan</h3>'),
+    dict(t='list', items=['n(A ∪ B) = n(A) + n(B) − n(A ∩ B).','Tiga himpunan: isi dari tengah ke luar.','Cek total: semua daerah + di luar = total.','Tiga kata → tujuh bentuk diagram (F1–F7); tentukan dulu apakah ada kata yang menjadi kategori.','Jabatan berbeda = urutan penting (permutasi).']),
+    dict(t='html', h='<h3 style="margin:14px 0 4px">Kartu (ketuk untuk membalik)</h3>'),
+    dict(t='flash', items=[
+      ['n(A ∪ B)','n(A) + n(B) − n(A ∩ B)'],
+      ['Tepat satu dari A atau B','n(A) + n(B) − 2·n(A ∩ B)'],
+      ['"Tidak suka keduanya" ada di','Luar kedua lingkaran.'],
+      ['Susunan melingkar n orang','(n − 1)!'],
+      ['Memilih ketua dan wakil dari n orang','n × (n − 1)'],
+      ['Jazz, music, rock → bentuk','F5: satu memuat dua yang terpisah.']]),
+  ]),
+ ],
+ quiz=[
+  Qi('N5',40,'From the observation of 85 students','Paling sedikit satu: 85 − 15 = 70. Irisan = 41 + 43 − 70 = 14. Hanya Matematika = 41 − 14 = 27.','T1','sedang',60),
+  Qi('N5',41,'In a club of 30 members','Paling sedikit satu: 30 − 2 = 28. Irisan = 17 + 19 − 28 = 8.','T1','mudah',45),
+  Qi('N5',42,'In a class of 78','Gabungan = 41 + 22 − 9 = 54. Tidak mengambil keduanya: 78 − 54 = 24.','T1','mudah',45),
+  Qi('N5',45,'How many integers from 1 to 60 inclusive are multiples of 3, 4, or 5?','20 + 15 + 12 − 5 − 4 − 3 + 1 = 36.','T3','sulit',75),
+  Qi('N5',2,'A survey found that 90% of students like at least one','M saja 20, R saja 15, M∩R = 12. M∩S saja = 45 − 20 − 12 = 13. R∩S saja = 35 − 15 − 12 = 8. 20 + 15 + 13 + 8 + 12 + (hanya S) = 90 → hanya S = 22.','T2','sulit',120),
+  Qi('N5',0,'Given a neighbourhood population table by education level','Total = 1.025 + x. Perempuan atau univ = 650 + x. 52(650 + x) = 37(1.025 + x) → x = 275.','T4','sulit',90),
+  Qi('N5',43,'A teacher wants to choose a captain','12 × 11 = 132.','T5','mudah',30),
+  Qi('N5',44,'Five friends go to a restaurant','John dikunci; empat orang lain diatur 4! = 24.','T6','sedang',45),
+  Qi('N5',1,'A leader, a secretary, and a finance officer','Eric bisa mengisi 3 jabatan. Dua jabatan lain dari 19 orang: 19 × 18 = 342. Total 3 × 342 = 1.026.','T5','sulit',75),
+  Qi('N5',3,'A president and a secretary are chosen from 20 distinct students','Keduanya menjabat: 2 cara. Tidak satu pun: 18 × 17 = 306. Total 308.','T7','sulit',75),
+  own('<b>Jazz, music, rock</b><br>Bentuk diagram mana yang menggambarkan hubungan ketiga kata?', OP('F1','F5','F4','F7'), 1, 'Music adalah kategori; jazz dan rock adalah dua jenis musik yang saling terpisah. Bentuk F5.', 'T8', 'mudah', 30),
+  own('<b>Carrot, potato, cucumber</b><br>Bentuk diagram yang tepat?', OP('F1','F5','F3','F6'), 0, 'Ketiganya sama-sama sayuran, tetapi tidak ada yang merupakan jenis dari yang lain dan tidak ada yang tumpang tindih. Bentuk F1.', 'T8', 'mudah', 30),
+  own('<b>Poem, sonnet, talibun</b><br>Bentuk diagram yang tepat?', OP('F1','F5','F2','F6'), 1, 'Poem (puisi) adalah kategori; sonnet dan talibun adalah dua jenis puisi yang berbeda. Bentuk F5.', 'T8', 'mudah', 30),
+  own('<b>Asia, Europe, Turkey</b><br>Bentuk diagram yang tepat? (Turki membentang di dua benua.)', OP('F1','F4','F7','F3'), 2, 'Asia dan Europe terpisah, sedangkan Turki berada sebagian di Asia dan sebagian di Europe. Lingkaran Turki memotong keduanya. Bentuk F7.', 'T8', 'sedang', 30),
+  own('<b>Glass, cups, plastic</b><br>Bentuk diagram yang tepat?', OP('F1','F5','F7','F6'), 2, 'Gelas (cups) bisa terbuat dari kaca maupun plastik, sedangkan kaca dan plastik saling terpisah. Lingkaran cups memotong keduanya. Bentuk F7.', 'T8', 'sedang', 30),
+  own('<b>Kota Surabaya, Provinsi Jawa Timur, Pulau Jawa</b><br>Bentuk diagram yang tepat?', OP('F1','F4','F5','F6'), 3, 'Surabaya ada di dalam Jawa Timur, dan Jawa Timur ada di dalam Pulau Jawa. Bentuk F6: bersarang tiga.', 'T8', 'mudah', 30),
+  own('<b>Singkarak, Surabaya, Kalimantan</b> (danau, kota, pulau)<br>Bentuk diagram yang tepat?', OP('F1','F6','F2','F5'), 0, 'Danau, kota, dan pulau tidak saling memuat dan tidak beririsan. Bentuk F1.', 'T8', 'mudah', 30),
+  own('<b>Microscope, telescope, lens</b><br>Bentuk diagram yang tepat? (Lensa dipakai pada keduanya.)', OP('F1','F7','F3','F5'), 1, 'Mikroskop dan teleskop adalah alat yang berbeda, tetapi lensa merupakan komponen pada keduanya. Lingkaran lens memotong keduanya. Bentuk F7.', 'T8', 'sedang', 30),
+  own('<b>Dog, animal, car</b><br>Bentuk diagram yang tepat?', OP('F1','F4','F5','F2'), 1, 'Dog adalah bagian dari animal, sedangkan car tidak berhubungan dengan keduanya. Bentuk F4: dua bersarang dan satu terpisah.', 'T8', 'mudah', 30),
+  own('<b>Student, athlete, singer</b><br>Bentuk diagram yang tepat?', OP('F1','F3','F5','F6'), 1, 'Seseorang bisa menjadi siswa, atlet, dan penyanyi sekaligus, jadi ketiganya saling beririsan. Bentuk F3.', 'T8', 'mudah', 30),
+ ],
+)
