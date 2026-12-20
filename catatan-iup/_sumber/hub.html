@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="id" id="htmlroot"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STRIKE · Catatan Interaktif IUP Kedokteran</title>
+<style>
+:root{--bg:#FFF8EC;--ink:#2A2118;--mute:#6B5E50;--line:#EADFCB;--or:#E8830C;--or2:#FFE9C7;--bl:#2F6FDE;--bl2:#E3EDFF;--gr:#1E9E5A;--gr2:#DDF5E7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:14px 14px 70px}
+header{display:flex;gap:12px;align-items:center}header img{width:88px;height:88px;border-radius:20px;background:#fff;border:2px solid var(--line)}
+h1{font-size:22px;margin:0;line-height:1.25}.sub{color:var(--mute);font-size:14px}
+.pick{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin:14px 0}
+.pick h2{font-size:16px;margin:0 0 4px}.pick p{margin:0 0 10px;color:var(--mute);font-size:14px}
+.kb{display:flex;gap:8px;flex-wrap:wrap}
+.kb button{font:inherit;font-weight:700;cursor:pointer;padding:10px 18px;border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--mute);min-height:48px}
+.kb button.on.UGM{background:#FDE9E9;border-color:#D96A6A;color:#A12B2B}.kb button.on.UI{background:#FFF3C9;border-color:#E0B400;color:#7A5A00}.kb button.on.UNAIR{background:var(--bl2);border-color:var(--bl);color:#1F4FA8}
+h3.u{font-size:15px;margin:20px 0 6px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+.bab{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 13px;margin:7px 0;text-decoration:none;color:var(--ink)}
+.bab .id{flex:none;width:40px;height:34px;border-radius:10px;background:var(--or2);color:#9A5300;font-weight:800;display:grid;place-items:center;font-size:14px}
+.bab .ti{font-weight:700}.bab .mt{font-size:12.5px;color:var(--mute)}
+.bab .st{margin-left:auto;font-size:12px;white-space:nowrap;padding:2px 9px;border-radius:99px;background:var(--gr2);color:#126B3C;font-weight:700}
+.bab.soon{opacity:.55;cursor:default}.bab.soon .st{background:var(--line);color:var(--mute)}
+.bab.dim .id{background:var(--line);color:var(--mute)}
+.pr{height:5px;background:var(--line);border-radius:9px;margin-top:5px;overflow:hidden}.pr i{display:block;height:100%;background:var(--or)}
+.note{font-size:13px;color:var(--mute);margin-top:18px}
+</style></head><body><div class="wrap">
+<header><img src="__IMG_IKON__" alt=""><div style="flex:1"><h1 id="h1">STRIKE · Catatan Interaktif</h1><div class="sub" id="hsub">Persiapan tes masuk IUP Kedokteran: UGM, UI, UNAIR</div></div><div id="langsw" class="kb" style="align-self:flex-start"></div></header>
+<div class="pick"><h2 id="ph">Kamu mengincar kampus mana?</h2><p id="pp">Pilih satu atau lebih. Soal dan gaya yang tampil mengikuti pilihanmu, dan kampus lain selalu bisa ditambahkan kapan saja.</p><div class="kb" id="kb"></div></div>
+<div id="list"></div>
+<div class="note" id="nt"></div>
+</div>
+<script>
+const META=__META__,ALLK=['UGM','UI','UNAIR'],EN=__EN__;
+const HUI={'Catatan Interaktif':'Interactive Notes','Persiapan tes masuk IUP Kedokteran: UGM, UI, UNAIR':'Preparation for the IUP Medicine entrance tests: UGM, UI, UNAIR','Kamu mengincar kampus mana?':'Which university are you aiming for?',
+ 'Pilih satu atau lebih. Soal dan gaya yang tampil mengikuti pilihanmu, dan kampus lain selalu bisa ditambahkan kapan saja.':'Choose one or more. The questions and styles shown follow your choice, and other universities can be added any time.',
+ 'Numerik':'Numeric','Logika':'Logic','Verbal':'Verbal','English':'English','SJT (UGM)':'SJT (UGM)','TOEFL':'TOEFL','buka':'open','lanjut':'continue','segera':'soon',
+ 'Semua {0} bab sudah tersedia. Angka di bawah nama bab adalah jumlah soal sumber untuk kampus pilihanmu dan jumlah soal di bank latihan (soal bersumber yang punya kunci). Latihan terkurasi di tiap bab menambah soal berpembahasan. Bab TOEFL berlaku untuk semua kampus.':'All {0} chapters are available. The numbers under each chapter name are the source questions for your chosen universities and the questions in the practice bank (sourced questions that have a key). The curated practice in each chapter adds fully explained questions. The TOEFL chapters apply to every university.',
+ 'Tidak ada soal untuk kampus pilihanmu ({0} di kampus lain)':'No questions for your chosen universities ({0} for other universities)','{0} soal untuk kampus pilihanmu':'{0} questions for your chosen universities',' · {0} di bank latihan':' · {1} in the practice bank',
+ '{0} soal latihan berpembahasan · untuk semua kampus':'{0} explained practice questions · for all universities','Bahasa':'Language'};
+const LANG=(()=>{const q=new URLSearchParams(location.search).get('lang');if(q==='en'||q==='id')return q;try{const g=JSON.parse(localStorage.getItem('strike-lang')||'"id"');return g==='en'?'en':'id'}catch(e){return 'id'}})();
+const u=(s,...a)=>{let r=(LANG==='en'&&HUI[s])||s;a.forEach((v,i)=>{r=r.split('{'+i+'}').join(v)});return r};
+const tt=s=>LANG==='en'&&EN[s]?EN[s]:s;
+document.getElementById('htmlroot').lang=LANG;
+const gs={get(k,d){try{const v=localStorage.getItem('strike-'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('strike-'+k,JSON.stringify(v))}catch(e){}}};
+function getK(){const u=new URLSearchParams(location.search).get('k');let k=u?u.split(',').filter(x=>ALLK.includes(x)):[];if(!k.length)k=(gs.get('k',[])||[]).filter(x=>ALLK.includes(x));return k.length?k:ALLK.slice()}
+let K=getK();
+function prog(id){try{const d=JSON.parse(localStorage.getItem('strike-'+id+'-done')||'{}');return Object.values(d).filter(Boolean).length}catch(e){return 0}}
+function render(){
+  gs.set('k',K);
+  document.getElementById('h1').textContent='STRIKE · '+u('Catatan Interaktif');document.getElementById('hsub').textContent=u('Persiapan tes masuk IUP Kedokteran: UGM, UI, UNAIR');document.getElementById('ph').textContent=u('Kamu mengincar kampus mana?');document.getElementById('pp').textContent=u('Pilih satu atau lebih. Soal dan gaya yang tampil mengikuti pilihanmu, dan kampus lain selalu bisa ditambahkan kapan saja.');
+  document.getElementById('nt').textContent=u('Semua {0} bab sudah tersedia. Angka di bawah nama bab adalah jumlah soal sumber untuk kampus pilihanmu dan jumlah soal di bank latihan (soal bersumber yang punya kunci). Latihan terkurasi di tiap bab menambah soal berpembahasan. Bab TOEFL berlaku untuk semua kampus.',META.length);
+  document.getElementById('langsw').innerHTML=['id','en'].map(l=>`<button class="${LANG===l?'on UNAIR':''}" data-lang="${l}" style="min-height:36px;padding:4px 12px">${l.toUpperCase()}</button>`).join('');
+  document.getElementById('kb').innerHTML=ALLK.map(k=>`<button class="${k} ${K.includes(k)?'on':''}" data-k="${k}">${k}</button>`).join('');
+  const units=[...new Set(META.map(m=>m.unit))];
+  document.getElementById('list').innerHTML=units.map(un=>{
+    const items=META.filter(m=>m.unit===un);
+    return `<h3 class="u">${u(un)}</h3>`+items.map(m=>{
+      const nK=K.reduce((a,k)=>a+m.n[k],0),bK=K.reduce((a,k)=>a+m.bank[k],0),all=ALLK.reduce((a,k)=>a+m.n[k],0);
+      const dim=!m.tb&&nK===0;
+      const p=m.ready?prog(m.id):0;
+      const tag=m.ready?`<a class="bab ${dim?'dim':''}" href="bab/${m.id}.html?k=${K.join(',')}&lang=${LANG}">`:`<div class="bab soon">`;
+      const mt=m.tb?u('{0} soal latihan berpembahasan · untuk semua kampus',m.quiz):(dim?u('Tidak ada soal untuk kampus pilihanmu ({0} di kampus lain)',all):u('{0} soal untuk kampus pilihanmu',nK)+(m.ready?u(' · {0} di bank latihan',bK,bK):''));
+      return `${tag}<span class="id">${m.id}</span><span style="flex:1;min-width:0"><div class="ti">${tt(m.title)}</div><div class="mt">${mt}</div>${m.ready&&p?`<div class="pr"><i style="width:${Math.min(100,p/8*100)}%"></i></div>`:''}</span><span class="st">${m.ready?(p?u('lanjut'):u('buka')):u('segera')}</span>${m.ready?'</a>':'</div>'}`;
+    }).join('');
+  }).join('');
+}
+document.getElementById('langsw').onclick=e=>{const b=e.target.closest('[data-lang]');if(!b)return;try{localStorage.setItem('strike-lang',JSON.stringify(b.dataset.lang))}catch(x){}location.href=location.pathname+'?k='+K.join(',')+'&lang='+b.dataset.lang};
+document.getElementById('kb').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;if(K.includes(k)){if(K.length>1)K=K.filter(x=>x!==k)}else K=ALLK.filter(x=>K.includes(x)||x===k);render()};
+render();
+</script></body></html>
