@@ -69,5 +69,4 @@ convert "$S/ikon-ceria.png" -alpha set -bordercolor white -border 2 -fuzz 6% -fi
 for s in 32 180 192 512; do convert "$B/logo-full.png" -resize ${s}x${s} -strip "$B/icon-$s.png"; done
 convert "$B/logo-full.png" -resize 256x256 -quality 90 "$B/logo.webp"
 rm "$B/logo-full.png"
-# OG image 1200x630
-convert "$S/kampus-hijau.png" -resize 1200x -gravity center -crop 1200x630+0+0 +repage -strip -quality 84 "$B/og-image.jpg"
+# OG image 1200x630 berlogo STRIKE dibuat dari scripts/og-image.html, bukan dari sini.

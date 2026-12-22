@@ -318,7 +318,8 @@ function useIsMobile() {
   return m;
 }
 
-export function FloatingMascot({ bottomNav = false }) {
+/** `hideAtTop`: di halaman depan Oyen sudah ada di gambar utama, jadi yang melayang menunggu digulir. */
+export function FloatingMascot({ bottomNav = false, hideAtTop = false }) {
   const m = useMascot();
   const { mascotHidden, setMascotHidden, reducedMotion } = usePrefs();
   const isMobile = useIsMobile();
@@ -342,6 +343,14 @@ export function FloatingMascot({ bottomNav = false }) {
 
   // Di ponsel maskot "mengintip" dari tepi kanan saat pengguna menggulir dan di layar soal,
   // lalu keluar penuh saat bereaksi atau disentuh, supaya tidak menutupi konten (avoidBlockingContent).
+  const [atTop, setAtTop] = useState(hideAtTop);
+  useEffect(() => {
+    if (!hideAtTop) { setAtTop(false); return undefined; }
+    const on = () => setAtTop(window.scrollY < window.innerHeight * 0.7);
+    on();
+    window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
+  }, [hideAtTop]);
   const [scrolling, setScrolling] = useState(false);
   const [peekOpen, setPeekOpen] = useState(false);
   const [squish, setSquish] = useState(0);
@@ -409,6 +418,7 @@ export function FloatingMascot({ bottomNav = false }) {
     <>
       <div
         className={`mascot-float ${paused || offscreen ? 'mascot-paused' : ''} ${config.interactionRules?.hoverEnabledOnDesktop && !minimized ? 'mascot-hoverable' : ''}`}
+        data-away={atTop && !m.panelOpen}
         style={{
           '--mascot-size': `${size}px`, '--mascot-right': `${isMobile ? 12 : p.rightOffsetPx}px`, '--mascot-bottom': `${bottom}px`,
           transform: tucked ? 'translateX(68%)' : 'none', opacity: tucked ? 0.92 : 1, transition: 'transform 260ms ease-out, opacity 260ms ease-out',

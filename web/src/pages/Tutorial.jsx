@@ -51,7 +51,7 @@ function Speech({ pose, title, text, children }) {
   const { shown, done } = useTyped(text);
   return (
     <div className="flex items-end gap-3 sm:gap-5">
-      <div className="w-24 shrink-0 sm:w-36"><MascotPose pose={pose} size={144} /></div>
+      <div className="-mr-1 w-20 shrink-0 sm:mr-0 sm:w-36 [&>div]:!w-full"><MascotPose pose={pose} size={144} /></div>
       <div className="speech mb-4 min-w-0 flex-1">
         {title && <p className="font-display text-lg font-semibold sm:text-xl">{title}</p>}
         <p className="sr-only" aria-live="polite">{text}</p>
@@ -72,9 +72,9 @@ function Mock({ label, children }) {
 }
 
 const PATH = [
-  { code: 'barisan', name: 'Barisan', icon: ListOrdered, tone: 'bg-numerik', lip: 'var(--numerik-lip)' },
-  { code: 'analogi', name: 'Analogi', icon: Link2, tone: 'bg-verbal', lip: 'var(--verbal-lip)' },
-  { code: 'silogisme', name: 'Silogisme', icon: Workflow, tone: 'bg-logika', lip: 'var(--logika-lip)' },
+  { code: 'barisan', name: 'Barisan', icon: ListOrdered, tone: 'bg-numerik text-numerik-on', lip: 'var(--numerik-lip)' },
+  { code: 'analogi', name: 'Analogi', icon: Link2, tone: 'bg-verbal text-verbal-on', lip: 'var(--verbal-lip)' },
+  { code: 'silogisme', name: 'Silogisme', icon: Workflow, tone: 'bg-logika text-logika-on', lip: 'var(--logika-lip)' },
 ];
 
 export default function Tutorial() {
@@ -132,7 +132,7 @@ export default function Tutorial() {
       <main className="wrap max-w-4xl space-y-6 pt-6">
         <ol className="hidden flex-wrap gap-1.5 md:flex" aria-label="Langkah tutorial">
           {STEPS.map((s, i) => (
-            <li key={s.key} className={`chip ${i === step ? 'bg-accent text-white' : i < step ? 'bg-success-soft text-success-ink' : 'bg-sunken text-muted'}`}>
+            <li key={s.key} className={`chip ${i === step ? 'bg-accent text-accent-on' : i < step ? 'bg-success-soft text-success-ink' : 'bg-sunken text-muted'}`}>
               {i < step && <Check className="h-3 w-3" />}{s.label}
             </li>
           ))}
@@ -158,7 +158,7 @@ export default function Tutorial() {
                 return (
                   <div key={p.code} className="flex flex-col items-center gap-1.5" style={{ transform: `translateX(${[0, 60, -50][i]}px)` }}>
                     <button type="button" onClick={() => target && next()} disabled={!target}
-                      className={`path-node ${p.tone} text-white ${target ? 'tut-spot path-next' : 'opacity-60'}`} style={{ '--lip': p.lip }}
+                      className={`path-node ${p.tone} ${target ? 'tut-spot path-next' : 'opacity-60'}`} style={{ '--lip': p.lip }}
                       aria-label={`Subtopik ${p.name}`}>
                       <Icon className="h-8 w-8" />
                     </button>
@@ -199,7 +199,7 @@ export default function Tutorial() {
                 return (
                   <button key={k} type="button" disabled={checked} onClick={() => setPickA(k)}
                     className={`flex min-h-[52px] items-center gap-3 rounded-2xl border-2 px-3 text-left font-semibold shadow-[0_3px_0_rgb(var(--line-strong))] ${isAns ? 'border-success bg-success-soft' : isWrong ? 'border-danger bg-danger-soft' : pickA === k ? 'border-primary bg-primary-soft' : 'border-line bg-surface'} ${!pickA && k === 'A' ? 'tut-spot' : ''}`}>
-                    <span className={`grid h-8 w-8 place-items-center rounded-lg font-display font-semibold ${isAns ? 'bg-success text-white' : isWrong ? 'bg-danger text-white' : pickA === k ? 'bg-primary text-white' : 'bg-sunken'}`}>{isAns ? <Check className="h-4 w-4" /> : isWrong ? <X className="h-4 w-4" /> : k}</span>{v}
+                    <span className={`grid h-8 w-8 place-items-center rounded-lg font-display font-semibold ${isAns ? 'bg-success text-success-on' : isWrong ? 'bg-danger text-danger-on' : pickA === k ? 'bg-primary text-white' : 'bg-sunken'}`}>{isAns ? <Check className="h-4 w-4" /> : isWrong ? <X className="h-4 w-4" /> : k}</span>{v}
                   </button>
                 );
               })}
@@ -240,7 +240,7 @@ export default function Tutorial() {
                 <div className="grid grid-cols-5 gap-2">
                   {Array.from({ length: 10 }, (_, i) => (
                     <span key={i} className={`relative grid h-11 place-items-center rounded-xl border-2 font-display font-semibold ${i < 2 ? 'border-success bg-success-soft text-success-ink' : i === 2 ? 'border-primary bg-primary-soft text-primary-ink' : 'border-line bg-surface'}`}>
-                      {i + 1}{i === 2 && <span className="absolute -right-1 -top-1 grid h-4 w-4 place-items-center rounded-full bg-accent text-[0.6rem] text-white">?</span>}
+                      {i + 1}{i === 2 && <span className="absolute -right-1 -top-1 grid h-4 w-4 place-items-center rounded-full bg-accent text-[0.6rem] text-accent-on">?</span>}
                     </span>
                   ))}
                 </div>

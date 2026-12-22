@@ -57,7 +57,7 @@ export function Segmented({ label, value, onChange, options, className = '', siz
             >
               {o.icon}
               {o.label}
-              {o.hint != null && <span className="rounded-full bg-black/5 px-1.5 text-meta font-bold opacity-80">{o.hint}</span>}
+              {o.hint != null && <span className="rounded-full bg-ink/10 px-1.5 text-meta font-bold opacity-80">{o.hint}</span>}
             </button>
           );
         })}
@@ -112,7 +112,7 @@ export function DifficultyBadge({ level, count }) {
         ))}
       </span>
       {DIFF_LABEL[level] || level}
-      {count != null && <span className="opacity-75">· {count}</span>}
+      {count != null && <span>· {count}</span>}
     </span>
   );
 }
@@ -131,21 +131,21 @@ export function Stat({ label, value, hint, icon, tone = 'bg-primary-soft text-pr
 
 export function Alert({ tone = 'info', title, children, className = '', onClose }) {
   const map = {
-    info: ['bg-primary-soft text-primary-ink', Info],
-    success: ['bg-success-soft text-success-ink', CheckCircle2],
-    warn: ['bg-warn-soft text-warn-ink', AlertTriangle],
-    danger: ['bg-danger-soft text-danger-ink', XCircle],
+    info: ['bg-primary-soft text-primary-ink border-primary/40', Info],
+    success: ['bg-success-soft text-success-ink border-success/40', CheckCircle2],
+    warn: ['bg-warn-soft text-warn-ink border-warn/40', AlertTriangle],
+    danger: ['bg-danger-soft text-danger-ink border-danger/40', XCircle],
   };
   const [cls, Icon] = map[tone];
   return (
-    <div role={tone === 'danger' ? 'alert' : 'status'} className={`flex gap-3 rounded-2xl border-2 border-current/10 px-4 py-3 ${cls} ${className}`}>
+    <div role={tone === 'danger' ? 'alert' : 'status'} className={`flex gap-3 rounded-2xl border-2 px-4 py-3 ${cls} ${className}`}>
       <Icon className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
       <div className="min-w-0 flex-1 text-sm">
         {title && <p className="font-extrabold">{title}</p>}
         {children && <div className="text-ink/90">{children}</div>}
       </div>
       {onClose && (
-        <button type="button" onClick={onClose} className="-m-1 rounded-lg p-1 hover:bg-black/5" aria-label="Tutup">
+        <button type="button" onClick={onClose} className="-m-1 rounded-lg p-1 hover:bg-ink/10" aria-label="Tutup">
           <X className="h-4 w-4" />
         </button>
       )}
@@ -209,7 +209,7 @@ export function Modal({ open, onClose, title, children, footer, size = 'md' }) {
       ref={ref}
       onCancel={(e) => { e.preventDefault(); onClose?.(); }}
       onClick={(e) => { if (e.target === ref.current) onClose?.(); }}
-      className={`w-[calc(100%-2rem)] ${w} rounded-[1.75rem] border-2 border-line bg-surface p-0 text-ink shadow-[0_6px_0_rgb(var(--line-strong)),0_24px_60px_rgb(30_35_71/0.25)] backdrop:bg-[rgb(30_35_71/0.45)] backdrop:backdrop-blur-[2px]`}
+      className={`w-[calc(100%-2rem)] ${w} rounded-[1.75rem] border-2 border-line bg-surface p-0 text-ink shadow-[0_6px_0_rgb(var(--line-strong)),0_24px_60px_rgb(10_12_34/0.35)] backdrop:bg-[rgb(10_12_34/0.6)] backdrop:backdrop-blur-[2px]`}
       aria-labelledby={title ? 'modal-title' : undefined}
     >
       {open && (
@@ -243,7 +243,7 @@ export function Tabs({ tabs, value, onChange, className = '' }) {
           }`}
         >
           {t.label}
-          {t.count != null && <span className={`rounded-full px-2 text-meta font-extrabold ${value === t.value ? 'bg-white/25' : 'bg-sunken'}`}>{t.count}</span>}
+          {t.count != null && <span className={`rounded-full px-2 text-meta font-extrabold ${value === t.value ? 'bg-black/20' : 'bg-sunken'}`}>{t.count}</span>}
         </button>
       ))}
     </div>

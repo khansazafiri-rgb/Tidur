@@ -12,12 +12,18 @@ import Onboarding from './pages/Onboarding.jsx';
 import Home from './pages/Home.jsx';
 import Curriculum from './pages/Curriculum.jsx';
 import PracticeSetup from './pages/PracticeSetup.jsx';
-import Bookmarks from './pages/Bookmarks.jsx';
-import Guide from './pages/Guide.jsx';
 import Profile from './pages/Profile.jsx';
-import { About, Privacy, Terms } from './pages/Info.jsx';
 import NotFound from './pages/NotFound.jsx';
 
+// Halaman yang memuat rumus (KaTeX, 260 KB) atau jarang dibuka dimuat saat dibutuhkan,
+// supaya halaman depan dan beranda cepat terbuka di koneksi seluler.
+const Bookmarks = lazy(() => import('./pages/Bookmarks.jsx'));
+const Guide = lazy(() => import('./pages/Guide.jsx'));
+const Catatan = lazy(() => import('./pages/Catatan.jsx'));
+const info = (name) => lazy(() => import('./pages/Info.jsx').then((m) => ({ default: m[name] })));
+const About = info('About');
+const Privacy = info('Privacy');
+const Terms = info('Terms');
 const Session = lazy(() => import('./pages/Session.jsx'));
 const Result = lazy(() => import('./pages/Result.jsx'));
 const AdminApp = lazy(() => import('./pages/admin/AdminApp.jsx'));
@@ -47,7 +53,29 @@ function GuestOnly({ children }) {
   return children;
 }
 
+// Judul tab per halaman, supaya riwayat dan tab peramban bisa dibedakan.
+const TITLES = [
+  [/^\/$/, null], [/^\/masuk/, 'Masuk'], [/^\/daftar/, 'Daftar'], [/^\/lupa-sandi|^\/atur-sandi/, 'Atur ulang sandi'],
+  [/^\/verifikasi/, 'Verifikasi email'], [/^\/mulai/, 'Mulai'], [/^\/panduan\/(\w+)/, (m) => `Panduan ${m[1].toUpperCase()}`],
+  [/^\/tentang/, 'Tentang'], [/^\/privasi/, 'Privasi'], [/^\/ketentuan/, 'Ketentuan'], [/^\/beranda/, 'Beranda'],
+  [/^\/kurikulum/, 'Kurikulum'], [/^\/catatan/, 'Catatan'], [/^\/latihan/, 'Atur latihan'], [/^\/ditandai/, 'Soal ditandai'],
+  [/^\/profil/, 'Profil'], [/^\/sesi\/[^/]+\/hasil/, 'Hasil latihan'], [/^\/sesi/, 'Latihan'], [/^\/tutorial/, 'Tutorial'], [/^\/admin/, 'Admin'],
+];
+const DEFAULT_TITLE = 'STRIKE · Latihan soal IUP Kedokteran UNAIR, UGM, UI';
+
+function useDocumentTitle() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    for (const [re, title] of TITLES) {
+      const m = pathname.match(re);
+      if (m) { const t = typeof title === 'function' ? title(m) : title; document.title = t ? `${t} · STRIKE` : DEFAULT_TITLE; return; }
+    }
+    document.title = 'Halaman tidak ditemukan · STRIKE';
+  }, [pathname]);
+}
+
 function Shell() {
+  useDocumentTitle();
   // Saklar admin untuk mematikan semua maskot.
   const [mascotEnabled, setMascotEnabled] = useState(true);
   useEffect(() => { get('/settings/public').then((s) => setMascotEnabled(s.mascot_enabled !== false)).catch(() => {}); }, []);
@@ -72,6 +100,7 @@ function Shell() {
             <Route path="beranda" element={<Home />} />
             <Route path="kurikulum" element={<Curriculum />} />
             <Route path="latihan/baru" element={<PracticeSetup />} />
+            <Route path="catatan" element={<Catatan />} />
             <Route path="ditandai" element={<Bookmarks />} />
             <Route path="profil" element={<Profile />} />
             <Route path="sesi/:id/hasil" element={<Result />} />

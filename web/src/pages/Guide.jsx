@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { get } from '../lib/api.js';
 import { useAuth } from '../lib/auth.jsx';
 import { UNIS } from '../lib/format.js';
+import { CampusArt } from '../components/art.jsx';
 import { Markdown } from '../components/Markdown.jsx';
 import { ErrorState, PageSkeleton, Segmented } from '../components/ui.jsx';
 import { SubtopicIcon } from '../components/learn.jsx';
@@ -15,6 +16,7 @@ export default function Guide() {
   const { code: raw } = useParams();
   const code = String(raw || '').toUpperCase();
   const { user } = useAuth();
+  const nav = useNavigate();
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const load = useCallback(() => { setData(null); setError(null); get(`/guides/${code}`).then(setData).catch(setError); }, [code]);
@@ -29,10 +31,7 @@ export default function Guide() {
   return (
     <div className="pb-8">
       <div className="relative">
-        <picture>
-          <source srcSet={`/illustrations/${IMG[code]}.webp`} type="image/webp" />
-          <img src={`/illustrations/${IMG[code]}.jpg`} alt="" className="h-48 w-full object-cover sm:h-64" />
-        </picture>
+        <CampusArt name={IMG[code]} eager className="h-48 w-full object-cover sm:h-72" />
         <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/30 to-transparent" />
       </div>
       <div className="wrap -mt-16 max-w-4xl">
@@ -40,7 +39,7 @@ export default function Guide() {
           <p className="eyebrow">Panduan kampus</p>
           <h1 className="text-page">{data.university.name} ({code})</h1>
           <p className="mt-1 text-muted">{data.university.tagline}</p>
-          <Segmented className="mt-5" value={code} onChange={(v) => window.location.assign(`/panduan/${v}`)} options={UNIS.map((u) => ({ value: u, label: u }))} />
+          <Segmented className="mt-5" value={code} onChange={(v) => nav(`/panduan/${v}`)} options={UNIS.map((u) => ({ value: u, label: u }))} />
           <Markdown className="mt-6">{data.content_md}</Markdown>
 
           <h2 className="mt-8 text-section">Subtopik yang diuji</h2>

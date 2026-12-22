@@ -21,7 +21,72 @@ h3.u{font-size:15px;margin:20px 0 6px;color:var(--mute);text-transform:uppercase
 .bab.dim .id{background:var(--line);color:var(--mute)}
 .pr{height:5px;background:var(--line);border-radius:9px;margin-top:5px;overflow:hidden}.pr i{display:block;height:100%;background:var(--or)}
 .note{font-size:13px;color:var(--mute);margin-top:18px}
-</style></head><body><div class="wrap">
+</style><!-- tema -->
+<style>
+[data-tema=gelap]{color-scheme:dark;--bg:#0F1026;--card:#1D1F40;--ink:#F1F2FF;--mute:#B2B7DC;--line:#383C6C;--or:#FF9E5C;--or2:#48303E;--bl:#7F9BFF;--bl2:#2C3270;--gr:#58CE92;--gr2:#1B4248;--rd:#FF8078;--rd2:#522642;--pu:#B0A3FF;--pu2:#363070}
+[data-tema=gelap] body{background:radial-gradient(60vw 46vh at 90% -6%,rgba(108,82,214,.3),transparent 70%) fixed,var(--bg)}
+[data-tema=gelap] a{color:#BCC7FF}
+[data-tema=gelap] :is(.kbtn,nav.jump a,.seq span,button,.btn,input,textarea,select,.find,.stp,.stepper .stp,details.pat,.navb a,.slot,.c-all,a.bab,.bab){background:var(--card);color:var(--ink)}
+[data-tema=gelap] :is([style*="background:#fff"],[style*="background:#FFFBF2"]):not(svg,img){background:var(--card)!important}
+[data-tema=gelap] :is([style*="background:#FFE8C2"],[style*="background:#FFF3DC"],[style*="background:#EFE5D2"]):not(svg){background:var(--or2)!important}
+[data-tema=gelap] [style*="background:#F8D6D6"]:not(svg){background:var(--rd2)!important}
+[data-tema=gelap] [style*="background:#CDEFD9"]:not(svg){background:var(--gr2)!important}
+[data-tema=gelap] .prog{background:rgba(15,16,38,.94)}
+[data-tema=gelap] :is(.btn-pri,.num){background:var(--or);border-color:var(--or);color:#3E1A00}
+[data-tema=gelap] :is(.zero b.t,.k-warn b.t,.k-UI b.t,.seq span.q1,.tag.m){color:#FFD9A8}
+[data-tema=gelap] :is(.k-ujian b.t,.k-UNAIR b.t,.g){color:#BCC7FF}
+[data-tema=gelap] :is(.k-jebak b.t,.k-UGM b.t,.tag.n){color:#FFBAB4}
+[data-tema=gelap] :is(.k-cek b.t,.tag.y){color:#94EABE}
+[data-tema=gelap] .k-intuisi b.t{color:#D6CEFF}
+[data-tema=gelap] :is(.k-UGM,.c-ugm,.kbtn.on.ugm,button.on.UGM){background:#522642;color:#FFD5D1}
+[data-tema=gelap] :is(.k-UI,.k-warn,.warn,.c-ui,.kbtn.on.ui,button.on.UI,.tag.m){background:#443A3E;border-color:#7A683C;color:#FFE9BD}
+[data-tema=gelap] :is(.c-unair,.kbtn.on.unair,button.on.UNAIR){background:#2C3270;color:#D3DBFF}
+[data-tema=gelap] nav.jump a.done{background:var(--gr2);border-color:#2E7A60}
+[data-tema=gelap] .done-row button.on{background:var(--gr2);border-color:var(--gr);color:#94EABE}
+[data-tema=gelap] .opt.ok,[data-tema=gelap] .find.top{background:var(--gr2);border-color:var(--gr)}
+[data-tema=gelap] .opt.bad{background:var(--rd2);border-color:var(--rd)}
+[data-tema=gelap] .seq span.q1,[data-tema=gelap] .slot.new{background:var(--or2);border-color:var(--or)}
+[data-tema=gelap] .seq span.hi,[data-tema=gelap] .slot.fill{background:var(--bl2);border-color:var(--bl)}
+[data-tema=gelap] .sent.sel{background:#6A5524}
+[data-tema=gelap] .sj-n[style*="255, 232, 194"]{background:var(--or2)!important}
+[data-tema=gelap] [style*="color:#8A7B63"]:not(svg *){color:var(--mute)!important}
+[data-tema=gelap] .bk-p{background:var(--card)}
+[data-tema=gelap] .bk-s:hover{background:#4A4326}
+[data-tema=gelap] .bk-s.ok{background:var(--gr2)}
+[data-tema=gelap] .bk-s.bad{background:var(--rd2)}
+[data-tema=gelap] [style*="color:#2F6FDE"]:not(svg *){color:var(--bl)!important}
+[data-tema=gelap] [style*="color:#1E9E5A"]:not(svg *){color:var(--gr)!important}
+[data-tema=gelap] [style*="color:#D93A3A"]:not(svg *){color:var(--rd)!important}
+[data-tema=gelap] .bab .id{color:#FFD9A8}[data-tema=gelap] .bab .st{color:#94EABE}
+[data-tema=gelap] .tip{background:#F1F2FF;color:#1D1F40}
+[data-tema=gelap] header img{background:var(--card)}
+[data-tema=gelap] :is(.widget svg,.vennbox svg,.opt svg,.tt svg){background:#F6F4FF;border-radius:12px}
+[data-tema=terang] .q{color:#A35200}
+[data-tema=terang] :is(.btn-pri,.num){color:#3A1B00}
+[data-tema=terang] details.pat>summary .pid{color:#6B3FC4}
+.tema-btn{font:inherit;font-size:13px;font-weight:700;min-height:36px;padding:4px 12px;border-radius:99px;border:2px solid var(--line);background:#fff;color:var(--mute);cursor:pointer;margin-right:6px}
+[data-tema=gelap] .tema-btn{background:var(--card);color:var(--ink)}
+</style>
+<script>
+/* Tema ikut pilihan di web STRIKE (kunci "iup-theme"); berdiri sendiri pun tetap jalan. */
+(function(){
+  var R=document.documentElement,K='iup-theme';
+  function get(){try{return JSON.parse(localStorage.getItem(K)||'"light"')}catch(e){return 'light'}}
+  function dark(){var t=get();return t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches)}
+  function paint(){var d=dark();R.setAttribute('data-tema',d?'gelap':'terang');var b=document.getElementById('temabtn');
+    if(b){b.textContent=d?'☀':'☾';b.setAttribute('aria-label',d?'Mode terang / Light mode':'Mode gelap / Dark mode')}}
+  paint();
+  document.addEventListener('DOMContentLoaded',function(){
+    var l=document.getElementById('langsw');if(!l)return;
+    var b=document.createElement('button');b.type='button';b.id='temabtn';b.className='tema-btn';
+    if(getComputedStyle(l).cssFloat==='right')b.style.cssFloat='right';
+    l.parentNode.insertBefore(b,l.nextSibling);
+    b.onclick=function(){try{localStorage.setItem(K,JSON.stringify(dark()?'light':'dark'))}catch(e){}paint()};paint();
+  });
+})();
+</script>
+<!-- /tema -->
+</head><body><div class="wrap">
 <header><img src="__IMG_IKON__" alt=""><div style="flex:1"><h1 id="h1">STRIKE · Catatan Interaktif</h1><div class="sub" id="hsub">Persiapan tes masuk IUP Kedokteran: UGM, UI, UNAIR</div></div><div id="langsw" class="kb" style="align-self:flex-start"></div></header>
 <div class="pick"><h2 id="ph">Kamu mengincar kampus mana?</h2><p id="pp">Pilih satu atau lebih. Soal dan gaya yang tampil mengikuti pilihanmu, dan kampus lain selalu bisa ditambahkan kapan saja.</p><div class="kb" id="kb"></div></div>
 <div id="list"></div>

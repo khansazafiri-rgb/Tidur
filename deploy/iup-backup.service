@@ -1,5 +1,5 @@
 [Unit]
-Description=Cadangan database Web Persiapan IUP
+Description=Cadangan database STRIKE
 
 [Service]
 Type=oneshot

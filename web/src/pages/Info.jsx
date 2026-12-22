@@ -11,7 +11,7 @@ function InfoPage({ eyebrow, title, md }) {
 }
 
 const ABOUT = `
-Web Persiapan IUP adalah web latihan soal **gratis** untuk calon mahasiswa kedokteran jalur IUP (International Undergraduate Program) di UNAIR, UGM, dan UI.
+STRIKE adalah web latihan soal **gratis** untuk calon mahasiswa kedokteran jalur IUP (International Undergraduate Program) di UNAIR, UGM, dan UI.
 
 ## Yang bisa kamu lakukan
 
@@ -74,6 +74,6 @@ const TERMS = `
 Web ini disediakan apa adanya. Kami berusaha menjaga kunci dan pembahasan tetap benar, tetapi kesalahan tetap mungkin terjadi. Web ini tidak menjamin kelulusan dan bukan situs resmi kampus mana pun.
 `;
 
-export const About = () => <InfoPage eyebrow="Tentang" title="Tentang web ini" md={ABOUT} />;
+export const About = () => <InfoPage eyebrow="Tentang" title="Tentang STRIKE" md={ABOUT} />;
 export const Privacy = () => <InfoPage eyebrow="Privasi" title="Kebijakan privasi" md={PRIVACY} />;
 export const Terms = () => <InfoPage eyebrow="Ketentuan" title="Ketentuan penggunaan" md={TERMS} />;

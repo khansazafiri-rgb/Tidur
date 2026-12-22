@@ -160,7 +160,8 @@ test('alur pengguna: daftar, onboarding, latihan santai dan ujian, rahasia jawab
   assert.doesNotMatch(JSON.stringify(santai), /Selisihnya/);
   r = await call('PATCH', `/api/sessions/${santai.id}/items/0`, { answer: 'B' });
   assert.equal(r.body.item.correct_answer, 'B');
-  assert.match(r.body.item.explanation, /Selisihnya/);
+  // Soal diambil acak, dan satu soal pembahasannya diganti di tes impor sebelumnya.
+  assert.match(r.body.item.explanation, /Selisihnya|Pembahasan yang diperbaiki/);
   r = await call('PATCH', `/api/sessions/${santai.id}/items/0`, { answer: 'A' });
   assert.equal(r.status, 409);
   r = await call('GET', `/api/sessions/${santai.id}`);
@@ -323,4 +324,33 @@ test('admin: pengayaan massal perlu kelengkapan, hak akses, dan konfirmasi pemil
 
   r = await call('POST', '/api/admin/enrichment/verify', { confirmedReview: true, confirmedRights: true });
   assert.equal(r.body.changed, 0);
+});
+
+test('catatan: bab hanya untuk pengguna yang masuk, bahan pembuatnya tidak ikut dibuka', async () => {
+  resetRateLimits();
+  const get = (path, cookie) => fetch(base + path, { redirect: 'manual', headers: cookie ? { Cookie: cookie } : {} });
+
+  let r = await get('/catatan/bab/N5.html');
+  assert.equal(r.status, 302);
+  assert.equal(r.headers.get('location'), '/masuk?lanjut=/catatan');
+
+  const reg = await fetch(`${base}/api/auth/register`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: 'catatan@contoh.id', password: 'rahasia123', display_name: 'Pembaca' }),
+  });
+  assert.equal(reg.status, 201);
+  const cookie = reg.headers.get('set-cookie').split(';')[0];
+
+  r = await get('/catatan/bab/N5.html', cookie);
+  assert.equal(r.status, 200);
+  assert.match(r.headers.get('content-type'), /text\/html/);
+  assert.match(r.headers.get('content-security-policy'), /connect-src 'none'/);
+  assert.match(await r.text(), /iup-theme/);
+
+  for (const path of ['/catatan/bab/..%2F_sumber%2Fengine.html', '/catatan/bab/..%2F..%2Fpackage.json', '/catatan/bab/tidak-ada.html']) {
+    r = await get(path, cookie);
+    assert.notEqual(r.status, 200, path);
+  }
+  r = await get('/catatan/index.html');
+  assert.equal(r.headers.get('location'), '/catatan');
 });

@@ -21,6 +21,19 @@ const CSP = [
   "form-action 'self' https://accounts.google.com",
 ].join('; ');
 
+// Catatan interaktif adalah halaman HTML mandiri dengan skrip dan gambar tertanam, jadi aturannya
+// lebih longgar untuk skrip inline, tetapi ditutup total untuk koneksi keluar.
+const CSP_CATATAN = [
+  "default-src 'none'",
+  "script-src 'unsafe-inline'",
+  "style-src 'unsafe-inline'",
+  "img-src 'self' data:",
+  "connect-src 'none'",
+  "frame-ancestors 'none'",
+  "base-uri 'none'",
+  "form-action 'none'",
+].join('; ');
+
 export function createApp({ serveStatic = true } = {}) {
   const app = express();
   app.disable('x-powered-by');
@@ -71,14 +84,28 @@ export function createApp({ serveStatic = true } = {}) {
     res.status(500).json({ error: 'Terjadi kesalahan di server.' });
   });
 
+  // Catatan interaktif STRIKE, hanya untuk pengguna yang sudah masuk. Hanya folder `bab` yang dibuka;
+  // `_sumber` (bahan pembuat) tidak ikut dilayani. Daftar babnya adalah halaman /catatan di aplikasi.
+  app.get('/catatan/index.html', (_req, res) => res.redirect('/catatan'));
+  app.use('/catatan/bab', (req, res, next) => {
+    if (!req.user) return res.redirect('/masuk?lanjut=/catatan');
+    res.set({ 'Content-Security-Policy': CSP_CATATAN, 'Cache-Control': 'private, no-cache' });
+    next();
+  }, express.static(path.join(config.root, 'catatan-iup', 'bab'), { index: false, cacheControl: false }),
+  (_req, res) => res.redirect('/catatan'));
+
   const dist = path.join(config.root, 'web', 'dist');
   if (serveStatic && fs.existsSync(dist)) {
     app.use('/assets', express.static(path.join(dist, 'assets'), { immutable: true, maxAge: '1y' }));
     app.use(express.static(dist, { maxAge: '1h', index: false }));
     const indexHtml = path.join(dist, 'index.html');
-    app.get('*', (_req, res) => {
-      res.set('Cache-Control', 'no-cache');
-      res.sendFile(indexHtml);
+    app.get('*', (_req, res, next) => {
+      // WhatsApp dan media sosial butuh alamat gambar yang lengkap untuk pratinjau tautan.
+      fs.readFile(indexHtml, 'utf8', (err, html) => {
+        if (err) return next(err);
+        res.set('Cache-Control', 'no-cache');
+        res.type('html').send(html.replace('content="/brand/', `content="${config.publicUrl}/brand/`));
+      });
     });
   }
   return app;

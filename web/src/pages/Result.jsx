@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Bookmark, BookmarkCheck, CheckCircle2, ChevronDown, Clock, Flame, Home, MessageSquareWarning, MinusCircle, RotateCcw, Repeat, Star, XCircle } from 'lucide-react';
+import { BookOpenText, Bookmark, BookmarkCheck, CheckCircle2, ChevronDown, Clock, Flame, Home, MessageSquareWarning, MinusCircle, RotateCcw, Repeat, Star, XCircle } from 'lucide-react';
 import { get, post } from '../lib/api.js';
 import { duration } from '../lib/format.js';
+import { babFor, babUrl } from '../lib/catatan.js';
+import { useAuth } from '../lib/auth.jsx';
 import { usePrefs } from '../lib/prefs.jsx';
 import { Markdown } from '../components/Markdown.jsx';
 import { Alert, Button, CountUp, DifficultyBadge, ErrorState, PageSkeleton, ProgressBar, Tabs } from '../components/ui.jsx';
 import { Explanation, OptionList, PassagePanel, ReportModal } from '../components/question.jsx';
+import { SkyDeco } from '../components/art.jsx';
 import { Confetti, MascotPose, useMascot, useMascotContext } from '../mascot/Mascot.jsx';
 
 function ReviewItem({ item, n, passage, onChange, onReport }) {
@@ -53,6 +56,7 @@ export default function Result() {
   const { id } = useParams();
   const nav = useNavigate();
   const mascot = useMascot();
+  const { user } = useAuth();
   const { emit } = mascot;
   const { reducedMotion } = usePrefs();
   const [s, setS] = useState(null);
@@ -80,6 +84,17 @@ export default function Result() {
       emit('lesson_completed', score < 50 ? { message: 'Sesi selesai! Baca pembahasannya, lalu coba lagi ya.' } : undefined);
     }
   }, [s, emit]);
+
+  // Bab catatan untuk subtopik yang masih salah atau kosong, yang paling banyak salah lebih dulu.
+  const weakBabs = useMemo(() => {
+    const by = new Map();
+    for (const it of s?.items || []) {
+      if (it.answer != null && it.is_correct) continue;
+      const bab = babFor(it.subtopic);
+      if (bab) by.set(bab.id, { bab, n: (by.get(bab.id)?.n || 0) + 1 });
+    }
+    return [...by.values()].sort((a, b) => b.n - a.n).slice(0, 4);
+  }, [s]);
 
   const counts = useMemo(() => {
     if (!s) return {};
@@ -121,9 +136,8 @@ export default function Result() {
   return (
     <div className="wrap max-w-4xl space-y-6 py-6 sm:py-8">
       {stars > 0 && !reducedMotion && <Confetti count={stars * 14} />}
-      <section className="relative overflow-hidden rounded-[2rem] border-2 border-primary-lip/40 bg-primary px-5 pb-5 pt-6 text-white sm:px-8" style={{ boxShadow: '0 6px 0 rgb(var(--primary-lip))' }}>
-        <div className="pointer-events-none absolute -left-10 -top-12 h-40 w-40 rounded-full bg-white/10" aria-hidden="true" />
-        <div className="pointer-events-none absolute -bottom-20 right-1/3 h-44 w-44 rounded-full bg-white/10" aria-hidden="true" />
+      <section className="panel-hero px-5 pb-5 pt-6 sm:px-8">
+        <SkyDeco />
         <div className="relative grid items-center gap-2 sm:grid-cols-[1fr_220px]">
           <div>
             <span className="inline-flex rounded-full bg-white/20 px-3 py-1 font-display text-sm font-semibold">Sesi selesai{result.auto ? ' · waktu habis' : ''} · mode {s.mode}</span>
@@ -147,10 +161,10 @@ export default function Result() {
 
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
-          [CheckCircle2, 'Benar', result.correct, 'bg-success text-white', 'var(--success-lip)'],
-          [XCircle, 'Salah', result.wrong, 'bg-danger text-white', 'var(--danger-lip)'],
-          [MinusCircle, 'Kosong', result.blank, 'bg-surface text-ink border-2 border-line', 'var(--line-strong)'],
-          [Clock, 'Waktu', duration(result.total_ms), 'bg-english text-white', 'var(--english-lip)'],
+          [CheckCircle2, 'Benar', result.correct, 'bg-success text-success-on', 'var(--success-lip)'],
+          [XCircle, 'Salah', result.wrong, 'bg-danger text-danger-on', 'var(--danger-lip)'],
+          [MinusCircle, 'Kosong', result.blank, 'bg-surface text-ink', 'var(--line-strong)'],
+          [Clock, 'Waktu', duration(result.total_ms), 'bg-english text-english-on', 'var(--english-lip)'],
         ].map(([Icon, label, value, cls, lip]) => (
           <div key={label} className={`flex flex-col rounded-3xl p-4 ${cls}`} style={{ boxShadow: `0 5px 0 rgb(${lip})` }}>
             <Icon className="h-6 w-6 opacity-90" aria-hidden="true" />
@@ -183,6 +197,17 @@ export default function Result() {
         )}
         <Link to="/beranda" className="btn-ghost btn-lg"><Home className="h-4 w-4" /> Ke beranda</Link>
       </div>
+      {weakBabs.length > 0 && (
+        <section className="card p-4 sm:p-5" aria-labelledby="baca">
+          <h2 id="baca" className="flex items-center gap-2 font-display text-xl font-semibold"><BookOpenText className="h-5 w-5 text-nonverbal-ink" /> Pahami lagi lewat catatan</h2>
+          <p className="mt-0.5 text-sm text-muted">Bab ini menjelaskan topik dari soal yang belum tepat.</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {weakBabs.map(({ bab, n }) => (
+              <a key={bab.id} href={babUrl(bab.id, user?.target_universities)} className="btn-secondary btn-sm">{bab.title}{weakBabs.length > 1 && <span className="chip-danger !px-2">{n} salah</span>}</a>
+            ))}
+          </div>
+        </section>
+      )}
       {startError && <Alert tone="warn">{startError}</Alert>}
 
       <section aria-labelledby="tinjau">

@@ -77,7 +77,7 @@ export default function PracticeSetup() {
       <p className="eyebrow mb-1">Atur sesi latihan</p>
       <div className={`card-bold mb-6 flex items-center gap-4 ${t.bg} p-4`} style={{ '--lip': t.lip }}>
         {target.kind === 'subtopic' ? (
-          <span className={`grid h-16 w-16 shrink-0 place-items-center rounded-2xl ${t.fill} text-white`} style={{ boxShadow: `0 4px 0 rgb(${t.lip})` }}><SubtopicIcon code={target.code} className="h-8 w-8" /></span>
+          <span className={`grid h-16 w-16 shrink-0 place-items-center rounded-2xl ${t.fill} ${t.on}`} style={{ boxShadow: `0 4px 0 rgb(${t.lip})` }}><SubtopicIcon code={target.code} className="h-8 w-8" /></span>
         ) : (
           <UnitImage unit={target.unit} className="h-16 w-16 shrink-0 object-contain" />
         )}

@@ -54,10 +54,10 @@ function ProfileForm() {
 }
 
 function Preferences() {
-  const { theme, setTheme, textScale, setTextScale, mascotHidden, setMascotHidden } = usePrefs();
+  const { theme, switchTheme, textScale, setTextScale, mascotHidden, setMascotHidden } = usePrefs();
   return (
     <div className="card space-y-5 p-5 sm:p-6">
-      <Segmented label="Tema" value={theme} onChange={setTheme} options={[{ value: 'light', label: 'Terang' }, { value: 'dark', label: 'Gelap' }, { value: 'system', label: 'Ikuti sistem' }]} />
+      <Segmented label="Tema" value={theme} onChange={(v) => switchTheme(v, document.activeElement)} options={[{ value: 'light', label: 'Terang' }, { value: 'dark', label: 'Gelap' }, { value: 'system', label: 'Ikuti sistem' }]} />
       <Segmented label="Ukuran teks soal" value={textScale} onChange={setTextScale} options={TEXT_SCALES.map((v) => ({ value: v, label: `${Math.round(v * 100)}%` }))} />
       <Toggle checked={!mascotHidden} onChange={(v) => setMascotHidden(!v)} label="Tampilkan Oyen" description="Kucing dokter di pojok kanan bawah: misi harian, petunjuk soal, dan tips. Animasinya otomatis mati bila perangkatmu memakai pengaturan kurangi gerak." />
       <Link to="/tutorial" className="btn-secondary"><GraduationCap className="h-4 w-4" /> Ulangi tutorial</Link>
@@ -152,12 +152,17 @@ function DangerZone() {
 export default function Profile() {
   const { user } = useAuth();
   const [tab, setTab] = useState('profil');
+  const [resend, setResend] = useState('');
   return (
     <div className="wrap max-w-3xl py-6 sm:py-8">
       <PageHeader eyebrow="Profil" title={user.display_name} intro="Atur target, preferensi tampilan, dan data akunmu." />
       {!user.email_verified && (
         <Alert tone="info" className="mb-4">
-          Email belum terverifikasi. <button type="button" className="link" onClick={() => post('/auth/verify/resend').catch(() => {})}>Kirim ulang tautan verifikasi</button>
+          Email belum terverifikasi. {resend === 'sent' ? <span>Tautan baru sudah dikirim. Cek juga folder spam.</span> : (
+            <button type="button" className="link" disabled={resend === 'sending'} onClick={() => { setResend('sending'); post('/auth/verify/resend').then(() => setResend('sent')).catch(() => setResend('failed')); }}>
+              {resend === 'sending' ? 'Mengirim...' : resend === 'failed' ? 'Gagal terkirim. Coba lagi' : 'Kirim ulang tautan verifikasi'}
+            </button>
+          )}
         </Alert>
       )}
       <Tabs className="mb-5" value={tab} onChange={setTab} tabs={[
