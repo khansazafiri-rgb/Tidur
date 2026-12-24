@@ -5,12 +5,12 @@ import {
 } from 'lucide-react';
 
 export const UNIT_TONE = {
-  VERBAL: { bg: 'bg-verbal-soft', ink: 'text-verbal-ink', fill: 'bg-verbal', ring: 'rgb(var(--verbal))', lip: 'var(--verbal-lip)', solid: 'var(--verbal)', img: '/illustrations/unit-verbal' },
-  ENGLISH: { bg: 'bg-english-soft', ink: 'text-english-ink', fill: 'bg-english', ring: 'rgb(var(--english))', lip: 'var(--english-lip)', solid: 'var(--english)', img: '/illustrations/unit-english' },
-  NUMERIK: { bg: 'bg-numerik-soft', ink: 'text-numerik-ink', fill: 'bg-numerik', ring: 'rgb(var(--numerik))', lip: 'var(--numerik-lip)', solid: 'var(--numerik)', img: '/illustrations/unit-numerik' },
-  LOGIKA: { bg: 'bg-logika-soft', ink: 'text-logika-ink', fill: 'bg-logika', ring: 'rgb(var(--logika))', lip: 'var(--logika-lip)', solid: 'var(--logika)', img: '/illustrations/unit-logika' },
-  NONVERBAL: { bg: 'bg-nonverbal-soft', ink: 'text-nonverbal-ink', fill: 'bg-nonverbal', ring: 'rgb(var(--nonverbal))', lip: 'var(--nonverbal-lip)', solid: 'var(--nonverbal)', img: '/illustrations/unit-nonverbal' },
-  KHUSUS: { bg: 'bg-khusus-soft', ink: 'text-khusus-ink', fill: 'bg-khusus', ring: 'rgb(var(--khusus))', lip: 'var(--khusus-lip)', solid: 'var(--khusus)', img: '/illustrations/unit-khusus' },
+  VERBAL: { bg: 'bg-verbal-soft', ink: 'text-verbal-ink', on: 'text-verbal-on', fill: 'bg-verbal', ring: 'rgb(var(--verbal))', lip: 'var(--verbal-lip)', solid: 'var(--verbal)', img: '/illustrations/unit-verbal' },
+  ENGLISH: { bg: 'bg-english-soft', ink: 'text-english-ink', on: 'text-english-on', fill: 'bg-english', ring: 'rgb(var(--english))', lip: 'var(--english-lip)', solid: 'var(--english)', img: '/illustrations/unit-english' },
+  NUMERIK: { bg: 'bg-numerik-soft', ink: 'text-numerik-ink', on: 'text-numerik-on', fill: 'bg-numerik', ring: 'rgb(var(--numerik))', lip: 'var(--numerik-lip)', solid: 'var(--numerik)', img: '/illustrations/unit-numerik' },
+  LOGIKA: { bg: 'bg-logika-soft', ink: 'text-logika-ink', on: 'text-logika-on', fill: 'bg-logika', ring: 'rgb(var(--logika))', lip: 'var(--logika-lip)', solid: 'var(--logika)', img: '/illustrations/unit-logika' },
+  NONVERBAL: { bg: 'bg-nonverbal-soft', ink: 'text-nonverbal-ink', on: 'text-nonverbal-on', fill: 'bg-nonverbal', ring: 'rgb(var(--nonverbal))', lip: 'var(--nonverbal-lip)', solid: 'var(--nonverbal)', img: '/illustrations/unit-nonverbal' },
+  KHUSUS: { bg: 'bg-khusus-soft', ink: 'text-khusus-ink', on: 'text-khusus-on', fill: 'bg-khusus', ring: 'rgb(var(--khusus))', lip: 'var(--khusus-lip)', solid: 'var(--khusus)', img: '/illustrations/unit-khusus' },
 };
 
 export const toneOf = (unit) => UNIT_TONE[unit] || UNIT_TONE.KHUSUS;

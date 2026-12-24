@@ -1,5 +1,5 @@
 [Unit]
-Description=Web Persiapan IUP
+Description=STRIKE (Persiapan IUP)
 After=network.target
 
 [Service]

@@ -1,5 +1,5 @@
 [Unit]
-Description=Cadangan harian database Web Persiapan IUP
+Description=Cadangan harian database STRIKE
 
 [Timer]
 OnCalendar=*-*-* 02:17:00

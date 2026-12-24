@@ -8,7 +8,7 @@ const db = getDb();
 const app = createApp();
 
 app.listen(config.port, config.host, () => {
-  console.log(`Web Persiapan IUP berjalan di http://${config.host}:${config.port}`);
+  console.log(`STRIKE (Persiapan IUP) berjalan di http://${config.host}:${config.port}`);
   const n = db.prepare("SELECT COUNT(*) AS n FROM questions WHERE status = 'active'").get().n;
   console.log(`Soal aktif: ${n}${n ? '' : ' (bank soal masih kosong, jalankan "npm run import -- <folder>")'}`);
 });

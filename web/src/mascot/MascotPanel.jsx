@@ -121,7 +121,7 @@ export function MascotPanel({ onClose, onPet, onHide }) {
                 const dt = new Date(`${w.day}T00:00:00`);
                 return (
                   <li key={w.day} className="flex flex-col items-center gap-1 text-[0.7rem] font-bold text-muted">
-                    <span className={`grid h-7 w-7 place-items-center rounded-full border-2 ${w.done ? 'border-accent bg-accent text-white' : w.n ? 'border-accent/50 bg-accent-soft text-accent-ink' : 'border-line bg-surface'}`}>
+                    <span className={`grid h-7 w-7 place-items-center rounded-full border-2 ${w.done ? 'border-accent bg-accent text-accent-on' : w.n ? 'border-accent/50 bg-accent-soft text-accent-ink' : 'border-line bg-surface'}`}>
                       {w.done ? <Flame className="h-3.5 w-3.5 fill-current" /> : w.n || ''}
                     </span>
                     {DAY[dt.getDay()]}

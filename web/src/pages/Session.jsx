@@ -6,6 +6,7 @@ import {
 import { ApiError, get, patch, post } from '../lib/api.js';
 import { load, save } from '../lib/storage.js';
 import { clock } from '../lib/format.js';
+import { burstFrom } from '../lib/fx.jsx';
 import { usePrefs, TEXT_SCALES } from '../lib/prefs.jsx';
 import { Markdown } from '../components/Markdown.jsx';
 import { Alert, Button, DifficultyBadge, ErrorState, Modal, PageSkeleton, ProgressBar } from '../components/ui.jsx';
@@ -76,7 +77,7 @@ function Navigator({ items, idx, onGo, mode }) {
           let cls = 'border-line bg-surface text-ink';
           let lip = 'var(--line-strong)';
           if (mode === 'santai' && it.revealed) {
-            if (it.is_correct) { cls = 'border-success bg-success text-white'; lip = 'var(--success-lip)'; } else { cls = 'border-danger bg-danger text-white'; lip = 'var(--danger-lip)'; }
+            if (it.is_correct) { cls = 'border-success bg-success text-success-on'; lip = 'var(--success-lip)'; } else { cls = 'border-danger bg-danger text-danger-on'; lip = 'var(--danger-lip)'; }
           } else if (it.answer && (mode === 'ujian' || it.revealed)) { cls = 'border-primary bg-primary-soft text-primary-ink'; lip = 'var(--primary-lip)'; }
           const label = `Soal ${i + 1}${it.answer ? ', sudah dijawab' : ', belum dijawab'}${it.flagged ? ', ditandai ragu' : ''}`;
           return (
@@ -84,7 +85,7 @@ function Navigator({ items, idx, onGo, mode }) {
               style={{ '--lip': lip }}
               className={`relative grid h-11 place-items-center rounded-xl border-2 font-display font-semibold shadow-[0_3px_0_rgb(var(--lip))] active:translate-y-[3px] active:shadow-none ${cls} ${i === idx ? 'ring-[3px] ring-accent ring-offset-2 ring-offset-surface' : ''}`}>
               {i + 1}
-              {it.flagged && <span className="absolute -right-1.5 -top-1.5 grid h-5 w-5 place-items-center rounded-full border-2 border-surface bg-accent text-[0.65rem] font-extrabold text-white" aria-hidden="true">?</span>}
+              {it.flagged && <span className="absolute -right-1.5 -top-1.5 grid h-5 w-5 place-items-center rounded-full border-2 border-surface bg-accent text-[0.65rem] font-extrabold text-accent-on" aria-hidden="true">?</span>}
             </button>
           );
         })}
@@ -93,7 +94,7 @@ function Navigator({ items, idx, onGo, mode }) {
         {mode === 'santai' ? (
           <li className="flex items-center gap-2"><span className="h-3.5 w-3.5 rounded bg-success" /> Benar <span className="ml-3 h-3.5 w-3.5 rounded bg-danger" /> Salah</li>
         ) : <li className="flex items-center gap-2"><span className="h-3.5 w-3.5 rounded border-2 border-primary bg-primary-soft" /> Sudah dijawab</li>}
-        <li className="flex items-center gap-2"><span className="grid h-4 w-4 place-items-center rounded-full bg-accent text-[0.55rem] font-bold text-white">?</span> Ragu-ragu</li>
+        <li className="flex items-center gap-2"><span className="grid h-4 w-4 place-items-center rounded-full bg-accent text-[0.55rem] font-bold text-accent-on">?</span> Ragu-ragu</li>
       </ul>
     </div>
   );
@@ -117,7 +118,7 @@ function FeedbackSheet({ item, combo, isLast, onNext, onExplain }) {
         </picture>
         <div className="min-w-0 flex-1">
           <p className={`font-display text-xl font-semibold sm:text-2xl ${ok ? 'text-success-ink' : 'text-danger-ink'}`}>
-            {msg}{ok && combo >= 2 && <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-accent px-2.5 py-0.5 align-middle text-sm text-white"><Zap className="h-3.5 w-3.5 fill-current" />{combo}x beruntun</span>}
+            {msg}{ok && combo >= 2 && <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-accent px-2.5 py-0.5 align-middle text-sm text-accent-on"><Zap className="h-3.5 w-3.5 fill-current" />{combo}x beruntun</span>}
           </p>
           <p className={`text-sm font-bold ${ok ? 'text-success-ink/80' : 'text-danger-ink/90'}`}>{ok ? 'Tetap baca pembahasannya ya.' : `Jawaban benar: ${item.correct_answer}`}</p>
         </div>
@@ -159,6 +160,12 @@ export default function Session() {
 
   const goResult = useCallback(() => nav(`/sesi/${id}/hasil`, { replace: true }), [nav, id]);
   const { push, flush, pending } = useSyncQueue(id, goResult);
+
+  // Latar tenang selama mengerjakan soal.
+  useEffect(() => {
+    document.documentElement.setAttribute('data-calm', '');
+    return () => document.documentElement.removeAttribute('data-calm');
+  }, []);
 
   useMascotContext(s?.mode === 'ujian' ? 'focusedExam' : 'quizPage', { bottom: 104 });
 
@@ -292,7 +299,8 @@ export default function Session() {
           const c = combo + 1;
           setCombo(c);
           setMissStreak(0);
-          emit('answer_correct', { message: c >= 3 ? `${c}x beruntun! Lagi panas nih!` : undefined });
+          burstFrom(document.querySelector('[data-picked="true"]'), { power: Math.min(3, c), shapes: c >= 3 ? ['bolt', 'star'] : ['star', 'dot'] });
+          emit('answer_correct', { message: c >= 3 ? c === 5 ? 'STRIKE! Lima benar beruntun!' : `${c}x beruntun! Lagi panas nih!` : undefined });
         } else {
           setCombo(0);
           const m = missStreak + 1;
@@ -385,12 +393,12 @@ export default function Session() {
           <button type="button" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-muted hover:bg-sunken hover:text-ink" onClick={() => setConfirm('exit')} aria-label="Keluar dari sesi"><X className="h-6 w-6" strokeWidth={2.5} /></button>
           <ProgressBar value={answered} max={items.length} tone={santai ? 'success' : 'primary'} className="flex-1" label={`${answered} dari ${items.length} soal`} />
           {santai && (
-            <span className={`chip !px-2.5 !py-1 text-sm ${combo >= 2 ? 'bg-accent text-white' : 'bg-sunken text-muted'}`} title="Jawaban benar beruntun" aria-label={`${combo} benar beruntun`}>
+            <span key={combo} className={`chip !px-2.5 !py-1 text-sm ${combo >= 2 ? 'strike' : ''} ${combo >= 2 ? 'bg-accent text-accent-on' : 'bg-sunken text-muted'}`} title="Jawaban benar beruntun" aria-label={`${combo} benar beruntun`}>
               <Zap className={`h-4 w-4 ${combo >= 2 ? 'flame fill-current' : ''}`} /> {combo}
             </span>
           )}
           {remaining != null && (
-            <span className={`chip !px-2.5 !py-1 text-sm tabular-nums ${lowTime ? 'bg-danger text-white' : 'bg-sunken text-ink'}`} role="timer" aria-label={`Sisa waktu ${clock(remaining)}`}>
+            <span className={`chip !px-2.5 !py-1 text-sm tabular-nums ${lowTime ? 'bg-danger text-danger-on' : 'bg-sunken text-ink'}`} role="timer" aria-label={`Sisa waktu ${clock(remaining)}`}>
               <Timer className="h-4 w-4" aria-hidden="true" /> {clock(remaining)}
             </span>
           )}
@@ -419,7 +427,7 @@ export default function Session() {
             <h1 className="sr-only">Soal {idx + 1}</h1>
             <Markdown className="q-scale font-semibold">{item.stem}</Markdown>
           </div>
-          <OptionList item={item} onPick={pick} disabled={waiting != null || checking} name={`soal-${idx}`} />
+          <OptionList item={item} onPick={pick} disabled={waiting != null || checking} name={`soal-${idx}`} animate={santai} />
           {waiting && waiting.idx === idx && <Alert tone="warn">Jawabanmu tersimpan di perangkat. Hasilnya muncul begitu koneksi kembali.</Alert>}
           {notice && <Alert tone="danger" onClose={() => setNotice('')}>{notice}</Alert>}
           {showFeedback && <Explanation item={item} onRated={(h) => updateItem(idx, { rating: h })} />}
@@ -467,7 +475,7 @@ export default function Session() {
 
       {sheet && (
         <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="Navigator soal">
-          <button type="button" className="absolute inset-0 bg-[rgb(30_35_71/0.45)]" aria-label="Tutup navigator" onClick={() => setSheet(false)} />
+          <button type="button" className="absolute inset-0 bg-[rgb(10_12_34/0.6)]" aria-label="Tutup navigator" onClick={() => setSheet(false)} />
           <div className="sheet-up absolute inset-x-0 bottom-0 max-h-[80dvh] overflow-y-auto rounded-t-[1.75rem] border-t-2 border-line bg-surface p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
             <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-line" aria-hidden="true" />
             <div className="mb-4 flex items-center justify-between">

@@ -5,7 +5,7 @@ import { Markdown } from './Markdown.jsx';
 import { Alert, Button, Modal } from './ui.jsx';
 
 /** Kartu pilihan jawaban A–E. Benar/salah selalu ditandai ikon + teks, bukan hanya warna. */
-export function OptionList({ item, onPick, disabled = false, name = 'jawaban' }) {
+export function OptionList({ item, onPick, disabled = false, name = 'jawaban', animate = false }) {
   const revealed = item.revealed;
   return (
     <div role="radiogroup" aria-label="Pilihan jawaban" className="grid gap-3">
@@ -18,11 +18,11 @@ export function OptionList({ item, onPick, disabled = false, name = 'jawaban' })
         if (chosen && !revealed) { cls = 'border-primary bg-primary-soft'; lip = 'var(--primary-lip)'; }
         if (isCorrect) { cls = 'border-success bg-success-soft'; lip = 'var(--success-lip)'; }
         if (isWrong) { cls = 'border-danger bg-danger-soft'; lip = 'var(--danger-lip)'; }
-        if (revealed && !isCorrect && !isWrong) cls = 'border-line bg-surface opacity-60';
+        if (revealed && !isCorrect && !isWrong) cls = 'border-line bg-surface opacity-70';
         let badge = 'border-2 border-line bg-surface text-muted';
         if (chosen && !revealed) badge = 'bg-primary text-white';
-        if (isCorrect) badge = 'bg-success text-white';
-        if (isWrong) badge = 'bg-danger text-white';
+        if (isCorrect) badge = 'bg-success text-success-on';
+        if (isWrong) badge = 'bg-danger text-danger-on';
         return (
           <button
             key={key}
@@ -31,10 +31,11 @@ export function OptionList({ item, onPick, disabled = false, name = 'jawaban' })
             name={name}
             aria-checked={chosen}
             aria-label={`Pilihan ${key}${isCorrect ? ', jawaban benar' : ''}${isWrong ? ', jawabanmu, salah' : ''}`}
+            data-picked={chosen}
             disabled={disabled || revealed}
             onClick={() => onPick?.(key)}
             style={{ '--lip': lip }}
-            className={`group flex min-h-[56px] w-full items-start gap-3 rounded-2xl border-2 px-3.5 py-3 text-left font-semibold shadow-[0_4px_0_rgb(var(--lip))] transition-[transform,box-shadow,background-color] enabled:active:translate-y-[4px] enabled:active:shadow-none disabled:cursor-default ${cls}`}
+            className={`group flex min-h-[56px] w-full items-start gap-3 rounded-2xl border-2 px-3.5 py-3 text-left font-semibold shadow-[0_4px_0_rgb(var(--lip))] transition-[transform,box-shadow,background-color] enabled:active:translate-y-[4px] enabled:active:shadow-none disabled:cursor-default ${cls} ${animate && isWrong ? 'shake-x' : ''} ${animate && isCorrect && chosen ? 'hop' : ''}`}
           >
             <span className={`mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-xl font-display text-[1.05rem] font-semibold ${badge} ${isCorrect || isWrong ? 'pop-in' : ''}`} aria-hidden="true">
               {isCorrect ? <Check className="h-5 w-5" strokeWidth={3} /> : isWrong ? <X className="h-5 w-5" strokeWidth={3} /> : key}

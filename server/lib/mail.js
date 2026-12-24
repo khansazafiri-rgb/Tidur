@@ -24,9 +24,9 @@ export async function sendMail({ to, subject, text }) {
 }
 
 export function verifyEmailText(link) {
-  return `Halo!\n\nKlik tautan ini untuk memverifikasi email kamu:\n${link}\n\nTautan berlaku 48 jam. Kalau kamu tidak merasa mendaftar, abaikan email ini.\n\nSalam,\nWeb Persiapan IUP`;
+  return `Halo!\n\nKlik tautan ini untuk memverifikasi email kamu:\n${link}\n\nTautan berlaku 48 jam. Kalau kamu tidak merasa mendaftar, abaikan email ini.\n\nSalam,\nSTRIKE`;
 }
 
 export function resetPasswordText(link) {
-  return `Halo!\n\nKami menerima permintaan untuk mengatur ulang kata sandi akunmu. Klik tautan ini:\n${link}\n\nTautan berlaku 1 jam. Kalau kamu tidak memintanya, abaikan email ini dan kata sandimu tetap aman.\n\nSalam,\nWeb Persiapan IUP`;
+  return `Halo!\n\nKami menerima permintaan untuk mengatur ulang kata sandi akunmu. Klik tautan ini:\n${link}\n\nTautan berlaku 1 jam. Kalau kamu tidak memintanya, abaikan email ini dan kata sandimu tetap aman.\n\nSalam,\nSTRIKE`;
 }

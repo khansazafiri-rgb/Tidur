@@ -1,6 +1,6 @@
-# Web Persiapan IUP
+# STRIKE: web latihan IUP Kedokteran
 
-Web latihan soal **gratis** untuk calon mahasiswa kedokteran jalur IUP di **UNAIR, UGM, dan UI**.
+**STRIKE** adalah web latihan soal **gratis** untuk calon mahasiswa kedokteran jalur IUP di **UNAIR, UGM, dan UI**.
 Setiap soal punya pembahasan, subtopik, dan tingkat kesulitan. Pengguna memilih kampus target, melihat peta
 kurikulum, berlatih per subtopik, lalu tahu subtopik mana yang masih lemah.
 
@@ -15,6 +15,8 @@ Dibangun dari PRD *Web Persiapan Tes Masuk FK IUP* versi 0.1. Maskot kucing dokt
 | F2 | Onboarding 3 langkah: kampus target, tanggal tes, waktu belajar (semua bisa dilewati) | ✅ |
 | — | **Tutorial interaktif** bersama Oyen setelah onboarding (`/tutorial`): pengguna mencoba sendiri tiap langkah. Status tersimpan di server, bisa diulang dari panel Oyen atau Profil | ✅ |
 | F3 | Beranda berbentuk **jalur belajar** (bulatan subtopik per unit, mahkota bila dikuasai), hitung mundur, *Lanjutkan*, misi harian + streak | ✅ |
+| — | **Latih hari ini** di beranda: tiga subtopik yang paling perlu dilatih, plus tautan ke catatannya | ✅ |
+| — | **Catatan interaktif** (`/catatan`): 26 bab dari `catatan-iup/bab`, bisa dicari dan disaring per kampus. Khusus pengguna yang sudah masuk; juga ditautkan dari hasil latihan sesuai topik yang salah | ✅ |
 | F4 | Peta kurikulum per kampus, kartu unit bergambar, subtopik *segera hadir*, tombol *semua subtopik* | ✅ |
 | F5 | Latihan per subtopik/unit: 10/20/30 soal, kesulitan, mode santai/ujian, timer, ragu-ragu, bookmark, navigator, lanjutkan sesi, *Ulangi yang salah* | ✅ |
 | F6 | Pembahasan dengan rumus ter-render, label *dibuat dengan bantuan AI*, *Membantu/Kurang membantu*, lapor soal | ✅ |
@@ -32,9 +34,16 @@ Mode ujian hanya membukanya setelah sesi dikumpulkan; mode santai hanya untuk so
 ## Teknologi
 
 - **Frontend:** React 18 + Vite + Tailwind CSS. Gaya "juicy" (tombol & kartu 3D dengan bibir bawah, warna cerah per unit),
-  tema terang sebagai bawaan (mode gelap opsional), huruf Fredoka + Nunito di-host sendiri (tanpa Google Fonts, tanpa pelacak).
+  tema terang sebagai bawaan (mode gelap opsional, lihat *Tema dan efek*), huruf Fredoka + Nunito di-host sendiri (tanpa Google Fonts, tanpa pelacak).
 - **Backend:** Node.js ≥ 22.13 + Express + SQLite bawaan Node (`node:sqlite`). Satu proses, satu file database.
 - **Hosting:** satu VPS dengan Caddy sebagai reverse proxy (lihat [`docs/DEPLOY.md`](docs/DEPLOY.md)).
+
+### Tema dan efek
+
+- Warna kedua tema ada di `web/src/styles.css`. Teks di atas warna cerah memakai token `*-on` (misalnya `text-accent-on`), bukan `text-white`, supaya tetap terbaca di kedua tema.
+- Gambar kampus versi malam dibuat dari versi siang dengan `python3 scripts/night-images.py` (butuh numpy dan Pillow).
+- Efek (muncul saat digulir, percikan bintang, transisi tema) ada di `web/src/lib/fx.jsx` dan `web/src/lib/prefs.jsx`. Semuanya mati bila perangkat memakai *kurangi gerakan*.
+- Mode gelap bab catatan ada di `catatan-iup/_sumber/tema.html`. Setelah mengubahnya, jalankan `python3 catatan-iup/_sumber/tema.py` untuk memasangnya ke semua bab.
 
 > **Catatan perbedaan dari PRD.** PRD menyarankan PocketBase. Versi ini memakai Node + SQLite karena seluruh
 > alur (impor, sesi, kerahasiaan jawaban) bisa diuji otomatis di sini, sedangkan binari PocketBase tidak bisa

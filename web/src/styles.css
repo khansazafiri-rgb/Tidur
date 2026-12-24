@@ -63,54 +63,94 @@
   --khusus-lip: 214 98 22;
   --khusus-soft: 255 236 222;
   --khusus-ink: 160 70 8;
+
+  /* Teks di atas isian warna cerah. Putih di atas oranye/hijau/kuning tidak terbaca (kontras < 3),
+     jadi dipakai versi gelap dari warna yang sama. Berlaku untuk kedua tema. */
+  --primary-on: 255 255 255;
+  --accent-on: 62 26 0;
+  --success-on: 4 44 23;
+  --danger-on: 74 10 5;
+  --warn-on: 80 50 0;
+  --verbal-on: 104 24 15;
+  --english-on: 8 42 86;
+  --numerik-on: 88 58 0;
+  --logika-on: 42 28 120;
+  --nonverbal-on: 6 68 51;
+  --khusus-on: 62 26 0;
+
+  --edge: 255 255 255 / 0;      /* kilau tipis di tepi atas kartu (hanya mode gelap) */
+  --hero-from: 48 76 200;
+  --hero-to: 78 104 232;
+  --hero-lip: 34 56 152;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-bounce: cubic-bezier(0.3, 1.4, 0.5, 1);
 }
 
-/* Mode gelap (pilihan, bukan bawaan): latar biru malam, bukan hitam murni. */
+/* Mode gelap: "belajar malam". Tiga lapisan yang jelas bedanya (langit, kartu, cekungan),
+   nada nila keunguan supaya hangat berdampingan dengan Oyen yang oranye, dan bibir kartu
+   sewarna garis tepinya sehingga bentuk 3D tetap terbaca di latar gelap. */
 [data-theme='dark'] {
   color-scheme: dark;
-  --bg: 16 22 52;
-  --surface: 26 34 74;
-  --sunken: 13 18 44;
-  --line: 48 58 108;
-  --line-strong: 36 44 88;
-  --ink: 236 239 255;
-  --muted: 170 178 220;
+  --bg: 15 16 38;
+  --surface: 29 31 64;
+  --sunken: 21 23 50;
+  --line: 56 60 108;
+  --line-strong: 46 49 92;
+  --ink: 241 242 255;
+  --muted: 178 183 220;
   --shadow: 0 0 0;
-  --doodle: 140 160 255;
+  --doodle: 160 170 255;
+  --edge: 255 255 255 / 0.06;
 
-  --primary: 116 140 255;
-  --primary-lip: 70 92 200;
-  --primary-soft: 38 52 110;
-  --primary-ink: 180 196 255;
-  --accent: 255 160 96;
-  --accent-lip: 200 110 50;
-  --accent-soft: 74 46 36;
-  --accent-ink: 255 198 160;
-  --success: 92 204 145;
-  --success-lip: 50 150 100;
-  --success-soft: 24 66 52;
-  --success-ink: 150 230 188;
-  --danger: 255 130 120;
-  --danger-lip: 200 80 72;
-  --danger-soft: 86 38 46;
-  --danger-ink: 255 182 174;
-  --warn: 255 208 80;
-  --warn-lip: 200 150 30;
-  --warn-soft: 72 60 24;
-  --warn-ink: 255 224 146;
+  --primary: 82 103 235;
+  --primary-lip: 56 73 178;
+  --primary-soft: 44 50 112;
+  --primary-ink: 188 199 255;
+  --accent: 255 158 92;
+  --accent-lip: 196 104 44;
+  --accent-soft: 72 47 62;
+  --accent-ink: 255 198 158;
+  --success: 88 206 146;
+  --success-lip: 46 142 96;
+  --success-soft: 27 66 72;
+  --success-ink: 148 234 190;
+  --danger: 255 128 120;
+  --danger-lip: 190 74 72;
+  --danger-soft: 82 38 66;
+  --danger-ink: 255 186 180;
+  --warn: 255 210 92;
+  --warn-lip: 196 146 34;
+  --warn-soft: 68 58 62;
+  --warn-ink: 255 226 152;
 
-  --verbal-soft: 74 42 54;
-  --verbal-ink: 255 198 190;
-  --english-soft: 32 54 96;
-  --english-ink: 178 216 255;
-  --numerik-soft: 72 62 30;
-  --numerik-ink: 255 228 152;
-  --logika-soft: 52 46 100;
-  --logika-ink: 210 202 255;
-  --nonverbal-soft: 24 68 62;
-  --nonverbal-ink: 162 238 216;
-  --khusus-soft: 74 46 36;
-  --khusus-ink: 255 198 160;
+  --verbal: 255 158 148;
+  --verbal-lip: 190 96 100;
+  --verbal-soft: 68 43 76;
+  --verbal-ink: 255 200 194;
+  --english: 104 178 255;
+  --english-lip: 54 112 186;
+  --english-soft: 33 54 104;
+  --english-ink: 184 219 255;
+  --numerik: 255 206 84;
+  --numerik-lip: 190 144 40;
+  --numerik-soft: 66 57 68;
+  --numerik-ink: 255 228 156;
+  --logika: 176 163 255;
+  --logika-lip: 114 100 200;
+  --logika-soft: 54 48 112;
+  --logika-ink: 214 206 255;
+  --nonverbal: 126 224 195;
+  --nonverbal-lip: 60 152 128;
+  --nonverbal-soft: 28 66 82;
+  --nonverbal-ink: 166 240 219;
+  --khusus: 255 158 92;
+  --khusus-lip: 188 104 52;
+  --khusus-soft: 72 47 62;
+  --khusus-ink: 255 200 162;
+
+  --hero-from: 38 40 112;
+  --hero-to: 84 62 158;
+  --hero-lip: 52 42 114;
 }
 
 @layer base {
@@ -121,16 +161,11 @@
   body {
     @apply bg-bg text-ink font-sans text-body antialiased;
     min-height: 100dvh;
-    /* Doodle halus: titik, plus, dan bintang kecil. */
-    background-image:
-      radial-gradient(rgb(var(--doodle) / 0.07) 1.5px, transparent 1.6px),
-      radial-gradient(rgb(var(--doodle) / 0.05) 1.5px, transparent 1.6px);
-    background-size: 28px 28px, 28px 28px;
-    background-position: 0 0, 14px 14px;
   }
   h1, h2, h3 {
     @apply font-display font-semibold;
     letter-spacing: -0.005em;
+    text-wrap: balance;
   }
   :focus-visible {
     outline: 3px solid rgb(var(--primary));
@@ -153,7 +188,7 @@
   /* Kartu dengan bibir bawah (gaya mainan). */
   .card {
     @apply rounded-card border-2 border-line bg-surface;
-    box-shadow: 0 4px 0 rgb(var(--line-strong));
+    box-shadow: inset 0 1px 0 rgb(var(--edge)), 0 4px 0 rgb(var(--line-strong));
   }
   .card-flat {
     @apply rounded-card border-2 border-line bg-surface;
@@ -161,13 +196,16 @@
   .card-bold {
     @apply rounded-card border-2 bg-surface;
     border-color: rgb(var(--lip, var(--line-strong)));
-    box-shadow: 0 5px 0 rgb(var(--lip, var(--line-strong)));
+    box-shadow: inset 0 1px 0 rgb(var(--edge)), 0 5px 0 rgb(var(--lip, var(--line-strong)));
   }
   .card-press {
-    transition: transform 120ms ease, box-shadow 120ms ease;
+    transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
   }
-  .card-press:hover {
-    transform: translateY(-2px);
+  @media (hover: hover) {
+    .card-press:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 7px 0 rgb(var(--lip, var(--line-strong)));
+    }
   }
   .card-press:active {
     transform: translateY(3px);
@@ -177,7 +215,7 @@
   /* Tombol 3D: bibir bawah 4px yang "tertekan" saat diklik. */
   .btn {
     @apply relative inline-flex min-h-[46px] select-none items-center justify-center gap-2 rounded-xl2 px-5 py-2 font-display text-[1.05rem] font-semibold
-      transition-[transform,box-shadow,filter,background-color] duration-100 disabled:cursor-not-allowed disabled:opacity-50;
+      transition-[transform,box-shadow,filter,background-color] duration-100 disabled:cursor-not-allowed;
     box-shadow: 0 4px 0 rgb(var(--lip));
     --lip: var(--line-strong);
   }
@@ -189,12 +227,9 @@
     box-shadow: 0 0 0 rgb(var(--lip));
   }
   .btn-primary { @apply btn bg-primary text-white; --lip: var(--primary-lip); }
-  .btn-accent { @apply btn bg-accent text-white; --lip: var(--accent-lip); }
-  .btn-success { @apply btn bg-success text-white; --lip: var(--success-lip); }
-  .btn-danger-solid { @apply btn bg-danger text-white; --lip: var(--danger-lip); }
-  [data-theme='dark'] .btn-primary, [data-theme='dark'] .btn-success, [data-theme='dark'] .btn-accent, [data-theme='dark'] .btn-danger-solid {
-    @apply text-[rgb(16_22_52)];
-  }
+  .btn-accent { @apply btn bg-accent text-accent-on; --lip: var(--accent-lip); }
+  .btn-success { @apply btn bg-success text-success-on; --lip: var(--success-lip); }
+  .btn-danger-solid { @apply btn bg-danger text-danger-on; --lip: var(--danger-lip); }
   .btn-secondary {
     @apply btn border-2 border-line bg-surface text-ink;
     --lip: var(--line-strong);
@@ -202,6 +237,11 @@
   .btn-secondary:hover:not(:disabled) {
     @apply bg-sunken;
     filter: none;
+  }
+  /* Tombol nonaktif: datar dan pudar, tapi tulisannya tetap terbaca. */
+  .btn:disabled:not([aria-busy='true']) {
+    @apply border-line bg-sunken text-muted;
+    --lip: var(--line-strong);
   }
   .btn-ghost {
     @apply btn text-ink;
@@ -248,6 +288,10 @@
   /* Bilah progres tebal dengan kilau di atasnya. */
   .bar {
     @apply relative h-4 w-full overflow-hidden rounded-full bg-line;
+  }
+  [data-theme='dark'] .bar {
+    background: rgb(var(--sunken));
+    box-shadow: inset 0 0 0 2px rgb(var(--line));
   }
   .bar > i {
     @apply absolute inset-y-0 left-0 rounded-full;
@@ -438,7 +482,7 @@
   transition: opacity 260ms ease;
   user-select: none;
   -webkit-user-drag: none;
-  filter: drop-shadow(0 6px 6px rgb(30 35 71 / 0.18));
+  filter: drop-shadow(0 6px 6px rgb(var(--shadow) / 0.22));
 }
 .mascot-anim {
   width: 100%;
@@ -528,7 +572,7 @@
   border-radius: 1.5rem;
   border: 2px solid rgb(var(--line-strong));
   background: rgb(var(--surface));
-  box-shadow: 0 5px 0 rgb(var(--line-strong)), 0 18px 40px rgb(30 35 71 / 0.18);
+  box-shadow: 0 5px 0 rgb(var(--line-strong)), 0 18px 40px rgb(var(--shadow) / 0.22);
   transform-origin: 90% 100%;
   animation: pop-in 240ms cubic-bezier(0.3, 1.4, 0.5, 1) both;
 }
@@ -649,12 +693,282 @@
   border-radius: 1rem;
 }
 
+
+/* ------------------------------------------------------------- latar halaman */
+
+/* Lapisan tetap di belakang isi. Terang: titik doodle halus. Gelap: cahaya nila-ungu dan bintang. */
+body::before,
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+body::before {
+  background-image:
+    radial-gradient(rgb(var(--doodle) / 0.08) 1.5px, transparent 1.6px),
+    radial-gradient(rgb(var(--doodle) / 0.05) 1.5px, transparent 1.6px),
+    linear-gradient(rgb(var(--english) / 0.16), transparent 420px);
+  background-size: 28px 28px, 28px 28px, 100% 100%;
+  background-position: 0 0, 14px 14px, 0 0;
+}
+[data-theme='dark'] body::before {
+  background-image:
+    radial-gradient(1.4px 1.4px at 12% 18%, rgb(255 255 255 / 0.75), transparent 100%),
+    radial-gradient(1px 1px at 34% 62%, rgb(255 255 255 / 0.5), transparent 100%),
+    radial-gradient(1.2px 1.2px at 58% 31%, rgb(255 246 214 / 0.65), transparent 100%),
+    radial-gradient(1px 1px at 79% 74%, rgb(255 255 255 / 0.5), transparent 100%),
+    radial-gradient(1.5px 1.5px at 91% 12%, rgb(210 214 255 / 0.7), transparent 100%),
+    radial-gradient(60vw 46vh at 88% -6%, rgb(108 82 214 / 0.32), transparent 70%),
+    radial-gradient(56vw 44vh at 2% 4%, rgb(52 84 206 / 0.26), transparent 70%),
+    radial-gradient(70vw 40vh at 50% 112%, rgb(150 84 170 / 0.16), transparent 70%);
+  background-size: 430px 430px, 430px 430px, 430px 430px, 430px 430px, 430px 430px, 100% 100%, 100% 100%, 100% 100%;
+  background-position: 0 0;
+}
+[data-theme='dark'] body::after {
+  background-image:
+    radial-gradient(1.8px 1.8px at 22% 40%, rgb(255 244 208 / 0.95), transparent 100%),
+    radial-gradient(1.5px 1.5px at 67% 14%, rgb(255 255 255 / 0.9), transparent 100%),
+    radial-gradient(1.6px 1.6px at 84% 58%, rgb(214 220 255 / 0.9), transparent 100%);
+  background-size: 610px 610px;
+  animation: twinkle 5s ease-in-out infinite;
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 0.9; }
+  50% { opacity: 0.25; }
+}
+/* Layar soal: bintang diam supaya mata fokus ke soal. */
+html[data-calm] body::after { animation: none; opacity: 0.5; }
+
+/* Ganti tema: lingkaran melebar dari tombol (posisinya diatur di lib/prefs.jsx). */
+.theme-switching::view-transition-old(root),
+.theme-switching::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+.theme-switching::view-transition-old(root) { z-index: 0; }
+.theme-switching::view-transition-new(root) { z-index: 1; }
+
+.theme-icon { transition: transform 420ms var(--ease-out), opacity 220ms ease; }
+.theme-icon[data-on='false'] { transform: rotate(-90deg) scale(0.5); opacity: 0; }
+
+/* ------------------------------------------------------------- panel sapaan */
+
+.panel-hero {
+  position: relative;
+  color: white;
+  border-radius: 2rem;
+  background: linear-gradient(115deg, rgb(var(--hero-from)), rgb(var(--hero-to)));
+  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.1), 0 6px 0 rgb(var(--hero-lip));
+}
+.sky-deco {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.sky-cloud {
+  position: absolute;
+  width: 150px;
+  height: 44px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.13);
+  animation: drift 16s ease-in-out infinite alternate;
+}
+.sky-cloud::before,
+.sky-cloud::after {
+  content: '';
+  position: absolute;
+  bottom: 12px;
+  border-radius: 999px;
+  background: inherit;
+}
+.sky-cloud::before { left: 24px; width: 56px; height: 56px; clip-path: inset(0 0 24px 0); }
+.sky-cloud::after { left: 68px; width: 44px; height: 44px; clip-path: inset(0 0 12px 0); }
+.sky-cloud-a { right: 26%; top: 20%; }
+.sky-cloud-b { left: 44%; bottom: -10px; scale: 0.7; animation-duration: 22s; animation-direction: alternate-reverse; }
+@keyframes drift {
+  from { transform: translateX(-14px); }
+  to { transform: translateX(22px); }
+}
+.sky-moon, .sky-stars { display: none; }
+[data-theme='dark'] .sky-cloud { background: rgb(255 255 255 / 0.05); }
+[data-theme='dark'] .sky-stars {
+  display: block;
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(1.6px 1.6px at 18% 22%, rgb(255 246 214), transparent 100%),
+    radial-gradient(1.2px 1.2px at 44% 70%, rgb(255 255 255 / 0.8), transparent 100%),
+    radial-gradient(1.4px 1.4px at 71% 34%, rgb(255 255 255 / 0.9), transparent 100%),
+    radial-gradient(1px 1px at 88% 82%, rgb(255 255 255 / 0.7), transparent 100%);
+  background-size: 210px 170px;
+  animation: twinkle 4.2s ease-in-out infinite;
+}
+[data-theme='dark'] .sky-moon {
+  display: block;
+  position: absolute;
+  right: 36%;
+  top: 16%;
+  width: 46px;
+  height: 46px;
+  border-radius: 999px;
+  background:
+    radial-gradient(circle at 34% 36%, rgb(236 208 150) 0 5px, transparent 5.6px),
+    radial-gradient(circle at 64% 58%, rgb(236 208 150) 0 4px, transparent 4.6px),
+    rgb(255 239 200);
+  box-shadow: 0 0 0 10px rgb(255 236 190 / 0.07), 0 0 46px 8px rgb(255 226 160 / 0.28);
+}
+
+@media (max-width: 639px) {
+  /* Di HP teks memakai seluruh lebar panel, jadi bulan pindah ke pojok. */
+  [data-theme='dark'] .sky-moon { right: 18px; top: 16px; width: 30px; height: 30px; }
+  .sky-cloud-a { right: -34px; top: 34px; scale: 0.7; }
+  .sky-cloud-b { display: none; }
+}
+
+/* ------------------------------------------------------------- muncul saat digulir */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+}
+.reveal.is-in {
+  opacity: 1;
+  transform: none;
+  transition: opacity 520ms var(--ease-out) var(--d, 0ms), transform 620ms var(--ease-out) var(--d, 0ms);
+}
+/* Ganti halaman: isi baru naik sedikit. */
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(8px); }
+}
+.page-in { animation: page-in 260ms var(--ease-out); }
+
+/* ------------------------------------------------------------- halaman depan */
+
+.hero-scene {
+  position: relative;
+  perspective: 1100px;
+  --mx: 0;
+  --my: 0;
+}
+.hero-frame {
+  transform: rotateY(calc(var(--mx) * 5deg)) rotateX(calc(var(--my) * -4deg)) rotate(-1deg);
+  border: 5px solid rgb(var(--surface));
+  border-radius: 2rem;
+  overflow: hidden;
+  box-shadow: 0 8px 0 rgb(var(--line-strong)), 0 26px 60px rgb(var(--shadow) / 0.2);
+}
+[data-theme='dark'] .hero-frame { box-shadow: 0 8px 0 rgb(var(--line-strong)), 0 20px 90px rgb(118 92 230 / 0.32); }
+.hero-frame img { transform: scale(1.05) translate(calc(var(--mx) * -7px), calc(var(--my) * -5px)); }
+/* Kartu kecil melayang di sekeliling gambar; lapisan luar ikut kursor, lapisan dalam mengapung. */
+.hero-chip {
+  position: absolute;
+  transform: translate(calc(var(--mx) * var(--depth, 14) * 1px), calc(var(--my) * var(--depth, 14) * 1px));
+}
+.hero-chip > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border-radius: 1.1rem;
+  border: 2px solid rgb(var(--lip));
+  padding: 0.5rem 0.85rem;
+  font-family: Fredoka, ui-rounded, sans-serif;
+  font-weight: 600;
+  box-shadow: 0 4px 0 rgb(var(--lip));
+  animation: float-y 5.5s ease-in-out var(--fd, 0s) infinite;
+}
+@keyframes float-y {
+  0%, 100% { transform: translateY(-5px) rotate(var(--r, 0deg)); }
+  50% { transform: translateY(6px) rotate(var(--r, 0deg)); }
+}
+.underline-draw path {
+  stroke-dasharray: 220;
+  stroke-dashoffset: 220;
+  animation: draw 900ms var(--ease-out) 380ms forwards;
+}
+@keyframes draw { to { stroke-dashoffset: 0; } }
+
+/* Pita subtopik berjalan. Berhenti saat disorot; bisa digulir manual bila gerak dikurangi. */
+.ticker {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.ticker-track {
+  display: flex;
+  width: max-content;
+  animation: ticker 48s linear infinite;
+}
+.ticker:hover .ticker-track { animation-play-state: paused; }
+@keyframes ticker { to { transform: translateX(-50%); } }
+
+.campus-card img { transition: transform 600ms var(--ease-out); }
+@media (hover: hover) {
+  .campus-card:hover img { transform: scale(1.05); }
+}
+
+/* ------------------------------------------------------------- umpan balik jawaban */
+
+.burst {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  overflow: hidden;
+}
+.burst svg { position: absolute; }
+@keyframes shake-x {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-7px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(2px); }
+}
+.shake-x { animation: shake-x 380ms ease-out; }
+@keyframes hop {
+  0%, 100% { transform: none; }
+  35% { transform: translateY(-7px) scale(1.012); }
+  70% { transform: translateY(1px) scale(0.998); }
+}
+.hop { animation: hop 420ms var(--ease-out); }
+/* Kilat di chip beruntun setiap kali angkanya naik. */
+@keyframes strike {
+  0% { transform: scale(1); }
+  30% { transform: scale(1.28) rotate(-6deg); }
+  100% { transform: scale(1); }
+}
+.strike { animation: strike 420ms var(--ease-bounce); }
+
+/* Jejak kaki di antara bulatan jalur belajar. */
+.paw { transform: rotate(var(--r, 0deg)); }
+@keyframes paw-in {
+  from { opacity: 0; transform: rotate(var(--r, 0deg)) scale(0.7); }
+}
+.reveal.is-in .paw-on { animation: paw-in 300ms var(--ease-out) calc(var(--i) * 110ms) backwards; }
+
+/* Garis luar terang tipis supaya Oyen tidak tenggelam di latar malam. */
+[data-theme='dark'] .mascot-stage img,
+[data-theme='dark'] .mascot-anim img,
+[data-theme='dark'] .cutout {
+  filter: drop-shadow(0 0 1px rgb(226 230 255 / 0.9)) drop-shadow(0 0 14px rgb(150 140 255 / 0.28));
+}
+.mascot-float[data-away='true'] {
+  transform: translateY(130%) !important;
+  opacity: 0 !important;
+  pointer-events: none;
+  visibility: hidden;
+}
+
 /* Semua animasi mati bila pengguna memilih "kurangi gerak". */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.001ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
@@ -665,7 +979,13 @@
     transform: none;
   }
   .confetti,
+  .burst,
   .mascot-heart {
     display: none;
   }
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+  .ticker { overflow-x: auto; }
 }

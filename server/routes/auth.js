@@ -20,7 +20,7 @@ function validPassword(p) {
 
 async function sendVerification(db, userId, email) {
   const token = createEmailToken(db, userId, 'verify', 48);
-  await sendMail({ to: email, subject: 'Verifikasi email kamu', text: verifyEmailText(`${config.publicUrl}/verifikasi?token=${token}`) });
+  await sendMail({ to: email, subject: 'Verifikasi email kamu · STRIKE', text: verifyEmailText(`${config.publicUrl}/verifikasi?token=${token}`) });
 }
 
 authRouter.get('/providers', (_req, res) => {
@@ -89,7 +89,7 @@ authRouter.post('/forgot', authLimit, async (req, res) => {
   const user = db.prepare('SELECT id FROM users WHERE email = ?').get(email);
   if (user) {
     const token = createEmailToken(db, user.id, 'reset', 1);
-    await sendMail({ to: email, subject: 'Atur ulang kata sandi', text: resetPasswordText(`${config.publicUrl}/atur-sandi?token=${token}`) });
+    await sendMail({ to: email, subject: 'Atur ulang kata sandi · STRIKE', text: resetPasswordText(`${config.publicUrl}/atur-sandi?token=${token}`) });
   }
   // Jawaban selalu sama supaya tidak membocorkan email mana yang terdaftar.
   res.json({ ok: true });

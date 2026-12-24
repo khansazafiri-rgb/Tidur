@@ -18,7 +18,7 @@ export const config = {
   sessionDays: num(process.env.SESSION_DAYS, 60),
   // Email (Resend). Tanpa kunci, email dicetak ke log server.
   resendApiKey: process.env.RESEND_API_KEY || '',
-  mailFrom: process.env.MAIL_FROM || 'Web Persiapan IUP <no-reply@example.com>',
+  mailFrom: process.env.MAIL_FROM || 'STRIKE <no-reply@example.com>',
   // Masuk dengan Google (opsional).
   googleClientId: process.env.GOOGLE_CLIENT_ID || '',
   googleClientSecret: process.env.GOOGLE_CLIENT_SECRET || '',

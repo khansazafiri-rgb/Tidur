@@ -3,6 +3,10 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
+const api = { target: 'http://127.0.0.1:8787', changeOrigin: false };
+// Bab catatan dilayani server Express, bukan Vite (daftarnya, /catatan, tetap halaman aplikasi).
+const proxy = { '/api': api, '/catatan/bab': api, '/catatan/index.html': api };
+
 const here = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
@@ -11,11 +15,11 @@ export default defineConfig({
   css: { postcss: path.join(here, 'postcss.config.cjs') },
   server: {
     port: 5173,
-    proxy: { '/api': { target: 'http://127.0.0.1:8787', changeOrigin: false } },
+    proxy,
   },
   preview: {
     port: 4173,
-    proxy: { '/api': { target: 'http://127.0.0.1:8787', changeOrigin: false } },
+    proxy,
   },
   build: {
     outDir: path.join(here, 'dist'),

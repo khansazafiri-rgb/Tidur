@@ -11,8 +11,8 @@ import { useMascotContext } from '../mascot/Mascot.jsx';
 function SubtopicRow({ s, tone }) {
   const soon = s.status !== 'active';
   return (
-    <li className={`flex flex-wrap items-center gap-3 rounded-2xl border-2 border-line bg-surface p-3 shadow-[0_3px_0_rgb(var(--line-strong))] sm:flex-nowrap ${soon ? 'opacity-70' : ''}`}>
-      <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl ${soon ? 'bg-sunken text-muted' : `${tone.fill} text-white`}`} style={soon ? undefined : { boxShadow: `0 3px 0 rgb(${tone.lip})` }}><SubtopicIcon code={s.code} className="h-6 w-6" /></span>
+    <li className={`flex flex-wrap items-center gap-3 rounded-2xl border-2 border-line p-3 sm:flex-nowrap ${soon ? 'border-dashed bg-sunken/50' : 'bg-surface shadow-[0_3px_0_rgb(var(--line-strong))]'}`}>
+      <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl ${soon ? 'bg-sunken text-muted' : `${tone.fill} ${tone.on}`}`} style={soon ? undefined : { boxShadow: `0 3px 0 rgb(${tone.lip})` }}><SubtopicIcon code={s.code} className="h-6 w-6" /></span>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           <p className="font-display text-lg font-semibold">{s.name}</p>
@@ -63,7 +63,7 @@ export default function Curriculum() {
 
   return (
     <div className="wrap py-6 sm:py-8">
-      <PageHeader eyebrow="Peta kurikulum" title={`Yang diuji di ${uni}`} intro="Lima unit dan subtopiknya. Pilih subtopik untuk mulai latihan.">
+      <PageHeader eyebrow="Peta kurikulum" title={`Yang diuji di ${uni}`} intro="Semua unit dan subtopiknya. Pilih subtopik untuk mulai latihan.">
         <Link to={`/panduan/${uni}`} className="btn-secondary"><BookMarked className="h-4 w-4" /> Panduan {uni}</Link>
       </PageHeader>
 
