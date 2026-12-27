@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../lib/auth.jsx';
@@ -205,18 +205,52 @@ export function VerifyEmail() {
   const [params] = useSearchParams();
   const { refresh } = useAuth();
   const [state, setState] = useState('loading');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState('');
-  useEffect(() => {
-    post('/auth/verify', { token: params.get('token') })
-      .then(() => { setState('ok'); refresh(); })
-      .catch((e) => { setError(e.message); setState('error'); });
-  }, [params, refresh]);
+  const [busy, setBusy] = useState(false);
+  const token = params.get('token');
+
+  const verify = useCallback((body) => post('/auth/verify', body)
+    .then(() => { setState('ok'); refresh(); })
+    .catch((e) => {
+      // Belum masuk di perangkat ini: server minta kata sandi akun, tautannya belum hangus.
+      if (e.body?.needs_password) {
+        setState('password');
+        setError(body.password ? e.message : '');
+      } else {
+        setError(e.message);
+        setState('error');
+      }
+    }), [refresh]);
+
+  useEffect(() => { verify({ token }); }, [token, verify]);
+
+  async function submit(e) {
+    e.preventDefault();
+    setBusy(true); setError('');
+    await verify({ token, password });
+    setBusy(false);
+  }
+
   return (
-    <AuthCard title="Verifikasi email" pose={state === 'error' ? 'thinking' : 'excited'}>
+    <AuthCard title="Verifikasi email" pose={state === 'ok' || state === 'loading' ? 'excited' : 'thinking'}>
       {state === 'loading' && <p className="text-muted">Sedang memverifikasi…</p>}
       {state === 'ok' && <Alert tone="success" title="Email terverifikasi">Terima kasih! Akunmu sudah aman.</Alert>}
       {state === 'error' && <Alert tone="danger">{error}</Alert>}
-      <Link to="/beranda" className="btn-primary mt-6 w-full">Ke beranda</Link>
+      {state === 'password' && (
+        <form onSubmit={submit} className="space-y-4">
+          <p>Masukkan kata sandi akun ini untuk memastikan kamu sendiri yang mendaftar.</p>
+          {error && <Alert tone="danger">{error}</Alert>}
+          <Field label="Kata sandi" htmlFor="password">
+            <PasswordInput id="password" value={password} onChange={setPassword} autoComplete="current-password" />
+          </Field>
+          <Button type="submit" busy={busy} className="w-full">Verifikasi email</Button>
+          <p className="text-sm text-muted">
+            Lupa kata sandi, atau bukan kamu yang mendaftar? <Link to="/lupa-sandi" className="link">Atur ulang kata sandi</Link> untuk mengambil alih akun dengan emailmu.
+          </p>
+        </form>
+      )}
+      {state !== 'password' && <Link to="/beranda" className="btn-primary mt-6 w-full">Ke beranda</Link>}
     </AuthCard>
   );
 }
