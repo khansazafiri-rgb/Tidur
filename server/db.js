@@ -288,6 +288,92 @@ CREATE TABLE IF NOT EXISTS import_logs (
   created_by TEXT,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
+
+-- Membership berbayar. Hanya server yang menulis ke tabel ini: pemberian manual oleh pemilik,
+-- atau adapter pembayaran setelah notifikasi penyedia terbukti asli (lihat server/lib/payments.js).
+CREATE TABLE IF NOT EXISTS entitlements (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  tier TEXT NOT NULL DEFAULT 'super' CHECK (tier IN ('super')),
+  source TEXT NOT NULL CHECK (source IN ('admin','payment')),
+  provider TEXT NOT NULL,
+  external_ref TEXT NOT NULL,
+  starts_at TEXT NOT NULL,
+  ends_at TEXT NOT NULL,
+  revoked_at TEXT,
+  note TEXT NOT NULL DEFAULT '',
+  created_by TEXT,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  CHECK (ends_at > starts_at),
+  UNIQUE (provider, external_ref)
+);
+CREATE INDEX IF NOT EXISTS idx_entitlements_user ON entitlements(user_id, ends_at);
+
+CREATE TABLE IF NOT EXISTS discord_links (
+  user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  discord_user_id TEXT NOT NULL UNIQUE CHECK (length(discord_user_id) BETWEEN 15 AND 22 AND discord_user_id NOT GLOB '*[^0-9]*'),
+  username TEXT NOT NULL DEFAULT '',
+  global_name TEXT NOT NULL DEFAULT '',
+  linked_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+
+CREATE TABLE IF NOT EXISTS discord_oauth_states (
+  state_hash TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  session_hash TEXT NOT NULL,
+  expires_at TEXT NOT NULL
+);
+
+-- Keadaan sinkronisasi per akun Discord. Baris akun yang sudah dilepas tetap ada sampai role-nya
+-- benar-benar dicabut, jadi sengaja tidak memakai foreign key ke users.
+CREATE TABLE IF NOT EXISTS discord_sync_state (
+  discord_user_id TEXT PRIMARY KEY,
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','ok','not_in_guild','error','dry_run')),
+  applied TEXT NOT NULL DEFAULT '[]',
+  last_attempt_at TEXT,
+  last_success_at TEXT,
+  last_error TEXT
+);
+
+-- Antrean tugas yang bertahan saat server dimulai ulang. Paling banyak satu tugas menunggu per akun.
+CREATE TABLE IF NOT EXISTS discord_jobs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  discord_user_id TEXT NOT NULL,
+  reason TEXT NOT NULL,
+  priority INTEGER NOT NULL DEFAULT 0,
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','running','dead')),
+  attempts INTEGER NOT NULL DEFAULT 0,
+  run_after TEXT NOT NULL,
+  last_error TEXT,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_discord_jobs_pending ON discord_jobs(discord_user_id) WHERE status = 'pending';
+CREATE INDEX IF NOT EXISTS idx_discord_jobs_due ON discord_jobs(status, run_after);
+
+CREATE TABLE IF NOT EXISTS discord_sync_failures (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  discord_user_id TEXT NOT NULL,
+  reason TEXT NOT NULL DEFAULT '',
+  http_status INTEGER,
+  discord_code INTEGER,
+  message TEXT NOT NULL,
+  attempt INTEGER NOT NULL DEFAULT 1,
+  final INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE INDEX IF NOT EXISTS idx_discord_failures_created ON discord_sync_failures(created_at);
+
+CREATE TABLE IF NOT EXISTS audit_log (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  actor_type TEXT NOT NULL CHECK (actor_type IN ('user','admin','system','bot','payment')),
+  actor_id TEXT,
+  action TEXT NOT NULL,
+  target_user_id TEXT,
+  discord_user_id TEXT,
+  detail TEXT NOT NULL DEFAULT '{}',
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE INDEX IF NOT EXISTS idx_audit_target ON audit_log(target_user_id);
 `;
 
 let db;

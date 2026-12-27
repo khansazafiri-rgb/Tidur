@@ -6,6 +6,7 @@ import { useAuth } from '../lib/auth.jsx';
 import { usePrefs, TEXT_SCALES } from '../lib/prefs.jsx';
 import { UNIS, UNI_NAMES, dateId, duration } from '../lib/format.js';
 import { Alert, Button, Field, Modal, PageHeader, Segmented, Tabs, Toggle } from '../components/ui.jsx';
+import DiscordCard from '../components/DiscordCard.jsx';
 
 const REPORT_STATUS = { open: ['chip-info', 'Dibuka'], handling: ['chip-warn', 'Ditangani'], closed: ['chip-success', 'Ditutup'] };
 
@@ -172,7 +173,7 @@ export default function Profile() {
         { value: 'laporan', label: 'Laporan saya' },
         { value: 'akun', label: 'Akun' },
       ]} />
-      {tab === 'profil' && <ProfileForm />}
+      {tab === 'profil' && <><ProfileForm /><DiscordCard /></>}
       {tab === 'tampilan' && <Preferences />}
       {tab === 'riwayat' && <div className="card px-5"><History /></div>}
       {tab === 'laporan' && <div className="card px-5"><MyReports /></div>}

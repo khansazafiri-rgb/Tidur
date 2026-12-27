@@ -1,4 +1,6 @@
-import { config } from './config.js';
+import { config, discordSyncEnabled } from './config.js';
+import { createDiscordClient } from './lib/discord/client.js';
+import { createDiscordWorker } from './lib/discord/worker.js';
 import { getDb } from './db.js';
 import { createApp } from './app.js';
 import { runCalibration } from './lib/calibration.js';
@@ -26,3 +28,13 @@ function housekeeping() {
 }
 setTimeout(housekeeping, 60_000).unref();
 setInterval(housekeeping, every).unref();
+
+// Sinkronisasi role Discord, hanya bila token bot dan ID server/role sudah diisi.
+if (discordSyncEnabled()) {
+  const d = config.discord;
+  const client = createDiscordClient({ token: d.botToken, guildId: d.guildId, managedRoleIds: Object.values(d.roles), siteUrl: config.publicUrl });
+  createDiscordWorker({ db, client, cfg: d }).start();
+  console.log(`[discord] sinkronisasi role aktif${d.dryRun ? ' (DRY RUN: tidak ada role yang diubah)' : ''}, rekonsiliasi tiap ${d.reconcileMinutes} menit`);
+} else if (config.discord.botToken || config.discord.guildId) {
+  console.warn('[discord] konfigurasi belum lengkap; sinkronisasi role tidak dijalankan. Lihat docs/DISCORD.md.');
+}

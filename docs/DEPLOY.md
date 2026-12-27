@@ -76,3 +76,7 @@ Untuk memulihkan: hentikan layanan, salin file cadangan ke `DB_PATH`, lalu jalan
 Buat OAuth Client (jenis *Web application*) di Google Cloud Console dengan *Authorized redirect URI*
 `<PUBLIC_URL>/api/auth/google/callback`, lalu isi `GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET`.
 Tombol *Lanjut dengan Google* muncul otomatis setelah keduanya terisi.
+
+## Integrasi Discord (opsional)
+
+Lihat [DISCORD.md](DISCORD.md). Uji di staging dulu; `deploy/discord/install.sh check` tidak mengubah apa pun.

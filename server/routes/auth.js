@@ -9,6 +9,8 @@ import {
 import { sendMail, verifyEmailText, resetPasswordText } from '../lib/mail.js';
 import { rateLimit } from '../lib/ratelimit.js';
 import { track } from '../lib/events.js';
+import { enqueueForUser } from '../lib/discord/queue.js';
+import { dropUnprovenLink } from '../lib/discord/link.js';
 
 export const authRouter = express.Router();
 const authLimit = rateLimit({ name: 'auth', windowMs: 60_000, max: 10 });
@@ -80,6 +82,7 @@ authRouter.post('/verify', authLimit, (req, res) => {
   const userId = consumeEmailToken(db, req.body?.token, 'verify');
   if (!userId) return res.status(400).json({ error: 'Tautan verifikasi tidak valid atau sudah kedaluwarsa.' });
   db.prepare('UPDATE users SET email_verified = 1 WHERE id = ?').run(userId);
+  enqueueForUser(db, userId, 'email terverifikasi');
   res.json({ ok: true });
 });
 
@@ -100,8 +103,11 @@ authRouter.post('/reset', authLimit, async (req, res) => {
   if (!validPassword(req.body?.password)) return res.status(400).json({ error: 'Kata sandi minimal 8 karakter.' });
   const userId = consumeEmailToken(db, req.body?.token, 'reset');
   if (!userId) return res.status(400).json({ error: 'Tautan atur ulang tidak valid atau sudah kedaluwarsa.' });
-  db.prepare('UPDATE users SET password_hash = ?, email_verified = 1 WHERE id = ?').run(await hashPassword(req.body.password), userId);
+  const passwordHash = await hashPassword(req.body.password);
+  dropUnprovenLink(db, userId);
+  db.prepare('UPDATE users SET password_hash = ?, email_verified = 1 WHERE id = ?').run(passwordHash, userId);
   db.prepare('DELETE FROM auth_sessions WHERE user_id = ?').run(userId);
+  enqueueForUser(db, userId, 'email terverifikasi');
   const { token, expires } = createAuthSession(db, userId, req.get('user-agent'));
   setSessionCookie(res, token, expires);
   res.json({ ok: true, user: publicUser(db, userId) });
@@ -150,7 +156,9 @@ authRouter.get('/google/callback', async (req, res) => {
       || db.prepare('SELECT id FROM users WHERE email = ?').get(info.email.toLowerCase());
     let isNew = false;
     if (user) {
+      dropUnprovenLink(db, user.id);
       db.prepare('UPDATE users SET google_sub = ?, email_verified = 1 WHERE id = ?').run(info.sub, user.id);
+      enqueueForUser(db, user.id, 'email terverifikasi');
     } else {
       user = { id: createUser(db, { email: info.email, googleSub: info.sub, displayName: info.given_name || info.name || '', verified: true }) };
       isNew = true;
