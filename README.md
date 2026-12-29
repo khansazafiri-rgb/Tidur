@@ -24,6 +24,7 @@ Dibangun dari PRD *Web Persiapan Tes Masuk FK IUP* versi 0.1. Maskot kucing dokt
 | F13 | Lapor soal (7 kategori), sembunyi otomatis setelah 3 laporan *kunci salah*, status laporan di profil | ✅ |
 | F14 | Panduan kampus yang bisa diubah admin | ✅ |
 | F15 | Panel admin: impor JSON (validasi, pratinjau, simpan), sumber soal per folder, bank soal, versi & revisi, laporan, kurikulum, blueprint, metrik, peran | ✅ |
+| — | **Discord STRIKE Study** (opsional): hubungkan akun, sinkronisasi role, membership, panel admin. Lihat [`docs/DISCORD.md`](docs/DISCORD.md) | ✅ |
 | — | Kalibrasi kesulitan harian dari data nyata (`difficulty_ai` tidak pernah ditimpa) | ✅ |
 | F8–F12, F16 | Try out, analitik lanjutan, antrean ulang 1/3/7 hari, gamifikasi, konten bergambar | Fase 2–4 (skema & blueprint sudah disiapkan) |
 
@@ -97,7 +98,8 @@ Pemilik bisa menunjuk kontributor dari *Admin → Pengaturan*.
 
 | Perintah | Kegunaan |
 |---|---|
-| `npm test` | Uji API: impor, alur latihan, kerahasiaan jawaban, timer, laporan, admin |
+| `npm test` | Uji API: impor, alur latihan, kerahasiaan jawaban, timer, laporan, admin, Discord |
+| `npm run test:bot` | Uji perintah bot, patcher, dan installer (butuh `pip install discord.py`) |
 | `npm run build` | Build frontend ke `web/dist` |
 | `npm start` | Jalankan server produksi (melayani `web/dist` + API) |
 | `npm run calibrate` | Jalankan kalibrasi kesulitan sekali (server juga menjalankannya tiap hari) |
@@ -118,8 +120,8 @@ web/
   src/pages/       halaman pengguna dan admin
   public/mascot/   pose maskot (WebP transparan + PNG cadangan)
 scripts/           import-folder, fetch-drive, make-admin, calibrate, backup, process-images
-deploy/            Caddyfile, unit systemd, timer cadangan
-docs/              DEPLOY.md, IMPOR.md, MASKOT.md
+deploy/            Caddyfile, unit systemd, timer cadangan, discord/ (modul bot dan installer)
+docs/              DEPLOY.md, DISCORD.md, IMPOR.md, MASKOT.md
 ```
 
 ## Maskot

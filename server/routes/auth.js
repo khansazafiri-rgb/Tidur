@@ -1,14 +1,16 @@
 import crypto from 'node:crypto';
 import express from 'express';
 import { config } from '../config.js';
-import { getDb, nowIso } from '../db.js';
+import { getDb, nowIso, tx } from '../db.js';
 import {
   hashPassword, verifyPassword, createAuthSession, setSessionCookie, clearSessionCookie, createUser, publicUser,
-  createEmailToken, consumeEmailToken, requireUser,
+  createEmailToken, peekEmailToken, consumeEmailToken, requireUser,
 } from '../lib/auth.js';
 import { sendMail, verifyEmailText, resetPasswordText } from '../lib/mail.js';
 import { rateLimit } from '../lib/ratelimit.js';
 import { track } from '../lib/events.js';
+import { enqueueForUser } from '../lib/discord/queue.js';
+import { dropUnprovenLink } from '../lib/discord/link.js';
 
 export const authRouter = express.Router();
 const authLimit = rateLimit({ name: 'auth', windowMs: 60_000, max: 10 });
@@ -75,11 +77,27 @@ authRouter.post('/verify/resend', requireUser, authLimit, async (req, res) => {
   res.json({ ok: true });
 });
 
-authRouter.post('/verify', authLimit, (req, res) => {
+authRouter.post('/verify', authLimit, async (req, res) => {
   const db = getDb();
+  const invalid = () => res.status(400).json({ error: 'Tautan verifikasi tidak valid atau sudah kedaluwarsa.' });
+  const ownerId = peekEmailToken(db, req.body?.token, 'verify');
+  if (!ownerId) return invalid();
+  const account = db.prepare('SELECT email_verified, password_hash FROM users WHERE id = ?').get(ownerId);
+  // Mengklik tautan membuktikan pemilik email, belum membuktikan dia yang membuat akun. Tanpa syarat ini,
+  // akun yang didaftarkan orang lain memakai email korban bisa disahkan oleh klik korban.
+  if (!account.email_verified && account.password_hash && req.user?.id !== ownerId) {
+    const password = String(req.body?.password || '');
+    if (!password || !(await verifyPassword(password, account.password_hash))) {
+      return res.status(401).json({
+        needs_password: true,
+        error: password ? 'Kata sandi tidak cocok.' : 'Masukkan kata sandi akun ini untuk menyelesaikan verifikasi.',
+      });
+    }
+  }
   const userId = consumeEmailToken(db, req.body?.token, 'verify');
-  if (!userId) return res.status(400).json({ error: 'Tautan verifikasi tidak valid atau sudah kedaluwarsa.' });
+  if (!userId) return invalid();
   db.prepare('UPDATE users SET email_verified = 1 WHERE id = ?').run(userId);
+  enqueueForUser(db, userId, 'email terverifikasi');
   res.json({ ok: true });
 });
 
@@ -100,8 +118,11 @@ authRouter.post('/reset', authLimit, async (req, res) => {
   if (!validPassword(req.body?.password)) return res.status(400).json({ error: 'Kata sandi minimal 8 karakter.' });
   const userId = consumeEmailToken(db, req.body?.token, 'reset');
   if (!userId) return res.status(400).json({ error: 'Tautan atur ulang tidak valid atau sudah kedaluwarsa.' });
-  db.prepare('UPDATE users SET password_hash = ?, email_verified = 1 WHERE id = ?').run(await hashPassword(req.body.password), userId);
+  const passwordHash = await hashPassword(req.body.password);
+  dropUnprovenLink(db, userId);
+  db.prepare('UPDATE users SET password_hash = ?, email_verified = 1 WHERE id = ?').run(passwordHash, userId);
   db.prepare('DELETE FROM auth_sessions WHERE user_id = ?').run(userId);
+  enqueueForUser(db, userId, 'email terverifikasi');
   const { token, expires } = createAuthSession(db, userId, req.get('user-agent'));
   setSessionCookie(res, token, expires);
   res.json({ ok: true, user: publicUser(db, userId) });
@@ -150,7 +171,18 @@ authRouter.get('/google/callback', async (req, res) => {
       || db.prepare('SELECT id FROM users WHERE email = ?').get(info.email.toLowerCase());
     let isNew = false;
     if (user) {
-      db.prepare('UPDATE users SET google_sub = ?, email_verified = 1 WHERE id = ?').run(info.sub, user.id);
+      // Akun yang belum terverifikasi bisa saja dibuat orang lain memakai email ini. Semua akses milik
+      // pembuatnya (Discord, kata sandi, sesi) dicabut sebelum akun diserahkan ke pemilik email.
+      const unproven = !db.prepare('SELECT email_verified FROM users WHERE id = ?').get(user.id).email_verified;
+      dropUnprovenLink(db, user.id);
+      tx(db, () => {
+        if (unproven) {
+          db.prepare('UPDATE users SET password_hash = NULL WHERE id = ?').run(user.id);
+          db.prepare('DELETE FROM auth_sessions WHERE user_id = ?').run(user.id);
+        }
+        db.prepare('UPDATE users SET google_sub = ?, email_verified = 1 WHERE id = ?').run(info.sub, user.id);
+      });
+      enqueueForUser(db, user.id, 'email terverifikasi');
     } else {
       user = { id: createUser(db, { email: info.email, googleSub: info.sub, displayName: info.given_name || info.name || '', verified: true }) };
       isNew = true;

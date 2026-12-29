@@ -6,11 +6,13 @@ import { preview, commit, contentHash, nearHash, SUBTOPIC_ALIASES } from '../lib
 import { runCalibration } from '../lib/calibration.js';
 import { track } from '../lib/events.js';
 import { REPORT_CATEGORIES } from './learn.js';
+import { adminDiscordRouter } from './adminDiscord.js';
 
 export const adminRouter = express.Router();
 const staff = requireRole('contributor', 'owner');
 const owner = requireRole('owner');
 adminRouter.use(staff);
+adminRouter.use('/discord', adminDiscordRouter);
 
 const bigJson = express.json({ limit: `${config.importMaxMb}mb` });
 

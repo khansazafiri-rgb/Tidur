@@ -2,6 +2,7 @@ import express from 'express';
 import { getDb, tx } from '../db.js';
 import { publicUser, requireUser, verifyPassword, clearSessionCookie } from '../lib/auth.js';
 import { track } from '../lib/events.js';
+import { forgetDiscordForDeletedUser, getLink } from '../lib/discord/link.js';
 
 export const meRouter = express.Router();
 meRouter.use(requireUser);
@@ -67,6 +68,9 @@ meRouter.delete('/', async (req, res) => {
   }
   tx(db, () => {
     const uid = req.user.id;
+    forgetDiscordForDeletedUser(db, uid);
+    db.prepare('DELETE FROM discord_oauth_states WHERE user_id = ?').run(uid);
+    db.prepare('DELETE FROM entitlements WHERE user_id = ?').run(uid);
     db.prepare('DELETE FROM session_items WHERE session_id IN (SELECT id FROM practice_sessions WHERE user_id = ?)').run(uid);
     db.prepare('DELETE FROM practice_sessions WHERE user_id = ?').run(uid);
     db.prepare('DELETE FROM user_answers WHERE user_id = ?').run(uid);
@@ -237,6 +241,8 @@ meRouter.get('/export', (req, res) => {
     answers: db.prepare('SELECT question_id, attempts, correct_count, last_correct, last_answered_at FROM user_answers WHERE user_id = ?').all(uid),
     bookmarks: db.prepare('SELECT question_id, created_at FROM bookmarks WHERE user_id = ?').all(uid),
     reports: db.prepare('SELECT question_id, category, note, status, created_at FROM reports WHERE user_id = ?').all(uid),
+    discord: getLink(db, uid),
+    memberships: db.prepare('SELECT tier, source, starts_at, ends_at, revoked_at FROM entitlements WHERE user_id = ?').all(uid),
   });
 });
 

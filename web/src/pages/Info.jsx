@@ -37,6 +37,8 @@ Kami mengumpulkan data **seminimal mungkin** dan hanya untuk menjalankan fitur l
 - Email dan kata sandi (disimpan dalam bentuk hash, tidak bisa dibaca siapa pun).
 - Nama tampil, kampus target, tanggal tes, dan waktu belajar per hari, bila kamu mengisinya.
 - Riwayat jawaban latihan, soal yang kamu tandai, penilaian pembahasan, dan laporan soal.
+- Bila kamu menghubungkan Discord: ID akun, nama akun, dan status role di server STRIKE Study. Kami tidak membaca pesan atau daftar server, dan tidak menyimpan token Discord-mu. Sambungan bisa diputus kapan saja di **Profil**.
+- Masa berlaku membership, bila kamu punya, dan catatan keamanan tentang perubahan akses.
 
 ## Yang tidak kami lakukan
 

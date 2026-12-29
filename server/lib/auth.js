@@ -49,11 +49,18 @@ export function createEmailToken(db, userId, kind, hours) {
   return token;
 }
 
-export function consumeEmailToken(db, token, kind) {
+/** Pemilik token yang masih berlaku, tanpa menghanguskan tokennya. */
+export function peekEmailToken(db, token, kind) {
   const row = db.prepare('SELECT * FROM email_tokens WHERE token_hash = ? AND kind = ?').get(sha256(String(token || '')), kind);
   if (!row || row.used_at || row.expires_at < nowIso()) return null;
-  db.prepare('UPDATE email_tokens SET used_at = ? WHERE token_hash = ?').run(nowIso(), row.token_hash);
   return row.user_id;
+}
+
+export function consumeEmailToken(db, token, kind) {
+  const userId = peekEmailToken(db, token, kind);
+  if (!userId) return null;
+  db.prepare('UPDATE email_tokens SET used_at = ? WHERE token_hash = ?').run(nowIso(), sha256(String(token || '')));
+  return userId;
 }
 
 export function createUser(db, { email, passwordHash = null, googleSub = null, displayName = '', verified = false }) {

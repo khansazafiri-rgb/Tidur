@@ -1,6 +1,8 @@
 # Ganti iup.example.com dengan domainmu. Caddy mengurus HTTPS otomatis.
 iup.example.com {
 	encode zstd gzip
+	# API khusus bot Discord hanya untuk proses di mesin ini, tidak untuk internet.
+	respond /api/internal/* 404
 	reverse_proxy 127.0.0.1:8787
 	header {
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"

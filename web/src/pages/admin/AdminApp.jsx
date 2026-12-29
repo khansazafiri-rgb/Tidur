@@ -1,5 +1,5 @@
 import { NavLink, Route, Routes, Link } from 'react-router-dom';
-import { BarChart3, BookOpen, FileJson, FolderOpen, Home, ImageOff, Library, MessageSquareWarning, Settings } from 'lucide-react';
+import { BarChart3, BookOpen, FileJson, FolderOpen, Home, ImageOff, Library, MessagesSquare, MessageSquareWarning, Settings } from 'lucide-react';
 import { useAuth } from '../../lib/auth.jsx';
 import { Logo, ThemeButton } from '../../components/Layout.jsx';
 import Overview from './Overview.jsx';
@@ -9,6 +9,7 @@ import { QuestionList, QuestionEdit } from './Questions.jsx';
 import Reports from './Reports.jsx';
 import { CurriculumAdmin, GuidesAdmin, BlueprintsAdmin } from './Content.jsx';
 import { SettingsAdmin, SkippedAdmin } from './Settings.jsx';
+import DiscordAdmin from './Discord.jsx';
 
 const LINKS = [
   ['', 'Ringkasan', BarChart3],
@@ -20,6 +21,7 @@ const LINKS = [
   ['panduan', 'Panduan kampus', BookOpen],
   ['blueprint', 'Blueprint try out', BookOpen],
   ['dilewati', 'Soal bergambar', ImageOff],
+  ['discord', 'Discord', MessagesSquare, 'owner'],
   ['pengaturan', 'Pengaturan', Settings],
 ];
 
@@ -39,7 +41,7 @@ export default function AdminApp() {
       </header>
       <div className="mx-auto grid max-w-[1400px] gap-6 px-4 py-6 lg:grid-cols-[220px_1fr]">
         <nav aria-label="Menu admin" className="flex gap-1 overflow-x-auto lg:sticky lg:top-20 lg:flex-col lg:self-start">
-          {LINKS.map(([to, label, Icon]) => (
+          {LINKS.filter(([, , , role]) => !role || role === user.role).map(([to, label, Icon]) => (
             <NavLink key={to} to={to ? `/admin/${to}` : '/admin'} end={!to} className={({ isActive }) => `btn-ghost btn-sm shrink-0 !justify-start ${isActive ? '!bg-primary-soft !text-primary-ink' : ''}`}>
               <Icon className="h-4 w-4" /> {label}
             </NavLink>
@@ -57,6 +59,7 @@ export default function AdminApp() {
             <Route path="panduan" element={<GuidesAdmin />} />
             <Route path="blueprint" element={<BlueprintsAdmin />} />
             <Route path="dilewati" element={<SkippedAdmin />} />
+            {user.role === 'owner' && <Route path="discord" element={<DiscordAdmin />} />}
             <Route path="pengaturan" element={<SettingsAdmin />} />
           </Routes>
         </main>

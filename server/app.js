@@ -8,6 +8,9 @@ import { authRouter } from './routes/auth.js';
 import { meRouter } from './routes/me.js';
 import { learnRouter } from './routes/learn.js';
 import { adminRouter } from './routes/admin.js';
+import { discordAuthRouter, discordMeRouter } from './routes/discord.js';
+import { internalRouter } from './routes/internal.js';
+import { paymentsRouter } from './routes/payments.js';
 
 const CSP = [
   "default-src 'self'",
@@ -50,6 +53,8 @@ export function createApp({ serveStatic = true } = {}) {
   });
 
   app.use(cookieParser());
+  // Webhook pembayaran butuh isi permintaan mentah untuk memeriksa tanda tangan.
+  app.use('/api/payments', paymentsRouter);
   // Rute impor admin memakai batas ukuran sendiri yang lebih besar.
   app.use((req, res, next) => (req.path.startsWith('/api/admin/import') ? next() : express.json({ limit: '1mb' })(req, res, next)));
   app.use(loadUser);
@@ -69,7 +74,10 @@ export function createApp({ serveStatic = true } = {}) {
 
   app.use('/api', (req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
   app.get('/api/health', (_req, res) => res.json({ ok: true }));
+  app.use('/api/internal/discord', internalRouter);
+  app.use('/api/auth/discord', discordAuthRouter);
   app.use('/api/auth', authRouter);
+  app.use('/api/me/discord', discordMeRouter);
   app.use('/api/me', meRouter);
   app.use('/api/admin', adminRouter);
   app.use('/api', learnRouter);
